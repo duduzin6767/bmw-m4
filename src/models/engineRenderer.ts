@@ -1,3 +1,4 @@
+import {publicAsset} from '../publicAsset'
 import {
   ACESFilmicToneMapping, AmbientLight, Color, DirectionalLight, EquirectangularReflectionMapping, Matrix3, Matrix4, Mesh,
   MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Texture, Vector3, WebGLRenderer, type Group,
@@ -44,7 +45,7 @@ function makeWebGL(canvas: HTMLCanvasElement, scene: Scene, camera: PerspectiveC
   scene.environmentIntensity=.93
   let environment: Texture | undefined
   let disposed=false
-  new HDRLoader().loadAsync('/environments/studio-small-09.hdr').then((texture)=>{
+  new HDRLoader().loadAsync(publicAsset('environments/studio-small-09.hdr')).then((texture)=>{
     if(disposed){texture.dispose();return}
     environment=texture
     texture.mapping=EquirectangularReflectionMapping

@@ -1,3 +1,4 @@
+import {publicAsset} from '../publicAsset'
 import type { ReactNode } from 'react'
 
 export function Eyebrow({children}: {children: ReactNode}) {
@@ -5,7 +6,7 @@ export function Eyebrow({children}: {children: ReactNode}) {
 }
 
 export function MMark() {
-  return <img src="/images/bmw-m.png" className="m-mark" width="46" height="17" alt="" />
+  return <img src={publicAsset("images/bmw-m.png")} className="m-mark" width="46" height="17" alt="" />
 }
 
 export function Action({href, children, primary = false, external = false}: {

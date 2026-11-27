@@ -1,3 +1,4 @@
+import {publicAsset} from '../publicAsset'
 import {useEffect,useId,type ReactNode} from 'react'
 import {useCarousel} from '../hooks/useCarousel'
 import {CarouselNavigation} from './CarouselControls'
@@ -22,7 +23,7 @@ export function DetailExplorer({items,coverTitle}:{items:Perspective[];coverTitl
     <div className={'detail-media'+(coverTitle?' photo-cover':'')} id={id} ref={carousel.viewport}>
       {coverTitle}
       {coverTitle?<LargePhoto key={current.image} src={'/images/'+current.image+'.webp'} alt={current.alt} lazy={false}/>:
-        <img key={current.image} src={'/images/'+current.image+'.webp'} alt={current.alt} />}
+        <img key={current.image} src={publicAsset('/images/'+current.image+'.webp')} alt={current.alt} />}
       <CarouselNavigation labels={items.map(item=>item.title)} index={index} onSelect={select}
         onStep={carousel.step} controls={id}/>
     </div>

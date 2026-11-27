@@ -11,7 +11,7 @@ async function collect(path) {
   }
 }
 for (const directory of ['public', 'scripts', 'src']) await collect(directory)
-for (const file of ['.gitignore', 'README.md', 'index.html', 'package.json', 'package-lock.json', 'tsconfig.json']) {
+for (const file of ['.gitignore', 'README.md', 'index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts']) {
   files['bmw-m4/'+file] = await readFile(file)
 }
 await writeFile('dist/bmw-m4-projeto.zip', zipSync(files, {level: 6}))

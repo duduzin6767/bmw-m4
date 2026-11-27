@@ -1,3 +1,4 @@
+import {publicAsset} from './publicAsset'
 import {useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Header} from './components/Header'
@@ -36,7 +37,7 @@ function App() {
         <p>Projeto editorial independente. Modelo 3D do CSL por Black Snow. Fotografias do CSL pelo <a href={cslPhotography}>BMW Group PressClub</a>. Ficha técnica e imagens do M4 Competition por BMW Brasil.</p>
         <div className="footer-links">
           <a className="text-link" href={links.bmw}>BMW Brasil</a>
-          <a className="text-link" href="/bmw-m4-projeto.zip" download>Código-fonte e README</a>
+          <a className="text-link" href={publicAsset("bmw-m4-projeto.zip")} download>Código-fonte e README</a>
         </div>
       </div>
     </footer>

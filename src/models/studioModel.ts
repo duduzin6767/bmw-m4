@@ -1,5 +1,7 @@
-export const modelUrl='/models/m4-csl-studio.glb'
-export const liteModelUrl='/models/m4-csl-studio-lite.glb'
+import {publicAsset} from '../publicAsset'
+
+export const modelUrl=publicAsset('models/m4-csl-studio.glb')
+export const liteModelUrl=publicAsset('models/m4-csl-studio-lite.glb')
 
 export const modelCredits={
   source:'https://sketchfab.com/3d-models/bmw-m4-csl-2023-26d05968e63b4fc28205cbb9abb0ea41',

@@ -1,3 +1,4 @@
+import {publicAsset} from '../publicAsset'
 import type {ReactNode} from 'react'
 import {useCarousel} from '../hooks/useCarousel'
 import {LargePhoto} from './LargePhoto'
@@ -24,7 +25,7 @@ export function PhotoCarousel({photos,className,label,coverTitle,large=false}:{
     <div className={'photo-carousel-frame'+(coverTitle?' photo-cover':'')} ref={carousel.viewport}>
       {coverTitle}
       {coverTitle||large?<LargePhoto key={photo.src} src={photo.src} alt={photo.alt}/>:
-        <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" />}
+        <img key={photo.src} src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />}
       <CarouselNavigation labels={photos.map(photo=>photo.title)} index={carousel.index}
         onSelect={carousel.select} onStep={carousel.step}/>
     </div>
