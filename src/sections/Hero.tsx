@@ -1,12 +1,12 @@
 import {CarouselNavigation} from '../components/CarouselControls'
-import {LargePhoto} from '../components/LargePhoto'
+import {PhotoTransition} from '../components/PhotoTransition'
 import {stats} from '../data/vehicle'
 import {useCarousel} from '../hooks/useCarousel'
 
 const openingViews = [
-  {label:'Na pista', image:'/images/csl-pista.webp', alt:'BMW M4 CSL cinza em uma curva do circuito'},
-  {label:'Estúdio', image:'/images/csl-frente.webp', alt:'BMW M4 CSL cinza visto de frente em um estúdio'},
-  {label:'Traseira', image:'/images/csl-traseira.webp', alt:'BMW M4 CSL cinza visto de três quartos traseiro no estúdio'},
+  {label:'Na pista', src:'/images/csl-pista.webp', alt:'BMW M4 CSL cinza em uma curva do circuito'},
+  {label:'Estúdio', src:'/images/csl-frente.webp', alt:'BMW M4 CSL cinza visto de frente em um estúdio'},
+  {label:'Traseira', src:'/images/csl-traseira.webp', alt:'BMW M4 CSL cinza visto de três quartos traseiro no estúdio'},
 ]
 
 export function Hero() {
@@ -16,7 +16,8 @@ export function Hero() {
   return <>
     <section id="inicio" className="csl-hero" aria-labelledby="hero-title">
       <div ref={carousel.viewport} className="hero-frame" id="hero-media">
-        <LargePhoto key={view.image} src={view.image} alt={view.alt} lazy={false} fetchPriority={index===0?'high':'auto'}/>
+        <PhotoTransition photo={view} previous={carousel.previous===undefined?undefined:openingViews[carousel.previous]}
+          eager priority={index===0?'high':'auto'}/>
         <CarouselNavigation labels={openingViews.map(view=>view.label)} index={index}
           onSelect={carousel.select} onStep={carousel.step} controls="hero-media"/>
       </div>

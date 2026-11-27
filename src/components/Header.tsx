@@ -2,22 +2,37 @@ import {useEffect, useRef, useState} from 'react'
 import {MMark, Action} from './Shared'
 
 const navigation = [
-  ['Configurar em 3D','cores'], ['Desmontagem','engenharia'], ['Exterior','design'], ['Interior','interior'], ['Galeria','galeria'],
+  ['Configurar em 3D','cores'], ['Modelagem 3D','engenharia'], ['Exterior','design'], ['Interior','interior'], ['Galeria','galeria'],
 ]
 
 export function Header() {
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('')
+  const [active, setActive] = useState('inicio')
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id)
+    const sections=Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'))
+    let frame=0
+    const update=()=>{
+      frame=0
+      const line=(header.current?.offsetHeight??0)+Math.min(110,window.innerHeight*.16)
+      let current='inicio'
+      for(const section of sections) {
+        if(section.getBoundingClientRect().top>line) break
+        current=section.id
       }
-    }, {rootMargin: '-20% 0px -60% 0px'})
-    for (const section of document.querySelectorAll('main > section')) observer.observe(section)
-    return () => observer.disconnect()
+      if(window.scrollY>0&&window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3) current='contato'
+      setActive(current)
+    }
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)}
+    update()
+    window.addEventListener('scroll',schedule,{passive:true})
+    window.addEventListener('resize',schedule)
+    return ()=>{
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll',schedule)
+      window.removeEventListener('resize',schedule)
+    }
   }, [])
   useEffect(() => {
     if (!open) return
@@ -28,6 +43,8 @@ export function Header() {
     return () => document.removeEventListener('pointerdown', dismiss)
   }, [open])
 
+  const currentLabel=navigation.find(([,id])=>id===active)?.[0]
+  const navigate=(id:string)=>{setActive(id);setOpen(false)}
   return <header ref={header} className="site-header" onKeyDown={(event) => {
     if (event.key === 'Escape' && open) {
       setOpen(false)
@@ -35,17 +52,18 @@ export function Header() {
     }
   }}>
     <div className="header-inner container">
-      <a className="brand" href="#inicio" onClick={() => setOpen(false)} aria-label="BMW M4, início">
+      <a className="brand" href="#inicio" onClick={()=>navigate('inicio')} aria-label="BMW M4, início">
         <MMark /><span>BMW M4</span>
       </a>
       <nav id="page-nav" className={open ? 'site-nav is-open' : 'site-nav'} aria-label="Seções">
-        {navigation.map(([label, id]) => <a href={'#'+id} key={id} onClick={() => setOpen(false)}
+        {navigation.map(([label, id]) => <a href={'#'+id} key={id} onClick={()=>navigate(id)}
           aria-current={active === id ? 'location' : undefined}>{label}</a>)}
-        <a className="mobile-contact" href="#contato" onClick={() => setOpen(false)}>Contato</a>
+        <a className="mobile-contact" href="#contato" aria-current={active==='contato'?'location':undefined} onClick={()=>navigate('contato')}>Contato</a>
       </nav>
       <div className="nav-action"><Action href="#contato">Contato</Action></div>
-      <button ref={toggle} className="menu-toggle" type="button" aria-expanded={open} aria-controls="page-nav" onClick={() => setOpen(!open)}>
-        <span className="menu-icon" aria-hidden="true"><i/><i/></span>{open ? 'Fechar' : 'Menu'}
+      <button ref={toggle} className="menu-toggle" type="button" aria-expanded={open} aria-controls="page-nav"
+        aria-label={open?'Fechar menu':currentLabel?'Abrir menu · '+currentLabel:'Abrir menu'} onClick={()=>setOpen(!open)}>
+        <span className="menu-icon" aria-hidden="true"><i/><i/></span>{open?'Fechar':currentLabel??'Menu'}
       </button>
     </div>
   </header>

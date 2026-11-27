@@ -1,7 +1,6 @@
-import {publicAsset} from '../publicAsset'
 import type {ReactNode} from 'react'
 import {useCarousel} from '../hooks/useCarousel'
-import {LargePhoto} from './LargePhoto'
+import {PhotoTransition} from './PhotoTransition'
 
 export function CarouselNavigation({labels,index,onSelect,onStep,controls}:{
   labels:readonly string[];index:number;onSelect:(index:number)=>void;onStep:(direction:-1|1)=>void;controls?:string
@@ -24,8 +23,8 @@ export function PhotoCarousel({photos,className,label,coverTitle,large=false}:{
   return <figure className={className} aria-label={label}>
     <div className={'photo-carousel-frame'+(coverTitle?' photo-cover':'')} ref={carousel.viewport}>
       {coverTitle}
-      {coverTitle||large?<LargePhoto key={photo.src} src={photo.src} alt={photo.alt}/>:
-        <img key={photo.src} src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />}
+      <PhotoTransition photo={photo} previous={carousel.previous===undefined?undefined:photos[carousel.previous]}
+        large={Boolean(coverTitle)||large}/>
       <CarouselNavigation labels={photos.map(photo=>photo.title)} index={carousel.index}
         onSelect={carousel.select} onStep={carousel.step}/>
     </div>

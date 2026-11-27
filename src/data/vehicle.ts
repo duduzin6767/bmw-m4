@@ -22,7 +22,7 @@ export const configuration = [
 export const exterior = [
   { title:'Frente', label:'Grade e faróis do CSL', text:'As entradas verticais de ar enquadram a grade e os faróis de assinatura amarela.', image:'csl-frente', alt:'BMW M4 CSL visto de três quartos dianteiro' },
   { title:'Perfil', label:'Silhueta e teto de carbono', text:'O teto preto acompanha a linha descendente do coupé. A faixa vermelha contorna a parte inferior da carroceria.', image:'csl-perfil', alt:'Perfil lateral do BMW M4 CSL' },
-  { title:'Rodas', label:'Roda forjada e freio carbono-cerâmico', text:'Os raios da roda deixam à vista o disco carbono-cerâmico e a pinça.', image:'csl-roda', alt:'Roda dianteira do BMW M4 CSL em close, com pinça vermelha' },
+  { title:'Rodas', label:'Rodas forjadas', text:'Pinças vermelhas e discos carbono-cerâmicos.', image:'csl-roda', alt:'Roda dianteira do BMW M4 CSL em close, com pinça vermelha' },
   { title:'Traseira', label:'Aerofólio integrado e quatro saídas', text:'A borda elevada da tampa do porta-malas prolonga a carroceria acima das lanternas e do difusor.', image:'csl-traseira', alt:'Traseira do BMW M4 CSL com lanternas acesas, difusor e quatro saídas de escape' },
 ]
 export const cslPhotography = 'https://www.press.bmwgroup.com/usa/photo/compilation/T0392153EN_US/the-bmw-m4-csl'

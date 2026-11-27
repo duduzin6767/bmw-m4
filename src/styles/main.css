@@ -76,7 +76,7 @@ h2 {font:700 clamp(3rem,6.4vw,6.55rem)/.91 var(--display);letter-spacing:-.015em
 h3 {font:700 clamp(1.65rem,3vw,2.3rem)/1.1 var(--display)}
 .detail-explorer {border:1px solid var(--line);background:var(--panel)}
 .detail-media {height:clamp(245px,42vw,590px);overflow:hidden;background:var(--panel)}
-.detail-media img,.gallery-expand img {width:100%;height:100%;object-fit:cover;animation:reveal-photo .4s ease-out both}
+.detail-media img,.gallery-expand img {width:100%;height:100%;object-fit:cover}
 .detail-body {padding:clamp(1.2rem,3vw,2.2rem)}
 .performance {border-bottom:1px solid var(--line)}
 .performance-grid,.technology-grid,.contact-grid {display:grid;grid-template-columns:1fr 1.28fr;gap:clamp(2rem,6vw,6rem);align-items:center}

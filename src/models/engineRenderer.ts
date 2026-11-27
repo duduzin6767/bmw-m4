@@ -8,6 +8,7 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {poseAt} from './assemblyMotion'
+import {collectExplodedParts,moveExplodedParts} from './explodedParts'
 import {liteModelUrl, modelUrl, type CameraAngle} from './studioModel'
 import {paints} from '../data/paints'
 import {rims,upholstery,type Appearance} from '../data/finishes'
@@ -30,7 +31,7 @@ function makeWebGL(canvas: HTMLCanvasElement, scene: Scene, camera: PerspectiveC
   renderer.toneMapping=ACESFilmicToneMapping
   renderer.toneMappingExposure=1.02
   renderer.setClearColor(0x000000,0)
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<=760?1.35:2))
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=PCFShadowMap
   const ground=new Mesh(new PlaneGeometry(22,22),new ShadowMaterial({opacity:.23}))
@@ -280,7 +281,9 @@ function assemblyParts(model:Group) {
   const rightHeadlight=model.getObjectByName('headlight-right')
   const wheels=['wheel-fr','wheel-fl','wheel-rr','wheel-rl'].map(name=>model.getObjectByName(name)).filter(wheel=>wheel!==undefined)
   if(!hood||!engine||!rightDoor||!leftDoor||!trunk||!bumper||!radiator||!leftHeadlight||!rightHeadlight||wheels.length!==4) return
-  return {hood,engine,engineRest:engine.position.clone(),rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels}
+  const rest=[hood,rightDoor,leftDoor,trunk].map(part=>part.position.clone())
+  const additional=collectExplodedParts(model,rightDoor,leftDoor)
+  return {hood,engine,engineRest:engine.position.clone(),rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}
 }
 
 export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, initial:Appearance):Promise<EngineView> {
@@ -289,7 +292,8 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
   const key=new DirectionalLight(0xfff9f0,1.68)
   key.position.set(-3.6,5.3,2.8)
   key.castShadow=true
-  key.shadow.mapSize.set(1536,1536)
+  const shadowSize=window.innerWidth<=760?1024:1536
+  key.shadow.mapSize.set(shadowSize,shadowSize)
   key.shadow.radius=2.4
   key.shadow.camera.left=-4.4
   key.shadow.camera.right=4.4
@@ -395,6 +399,10 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
   }
   if(mode==='webgl') canvas.addEventListener('webglcontextlost',onContextLost)
   const target=new Vector3()
+  const hoodRelease=new Vector3(0,1.8,2.0)
+  const rightDoorRelease=new Vector3(-2.5,.65,-.65)
+  const leftDoorRelease=new Vector3(2.5,.65,-.65)
+  const trunkRelease=new Vector3(0,1.35,-1.65)
   const view:EngineView={
     get mode(){return mode},
     draw(requestedAngle,progress=0){
@@ -410,7 +418,13 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
         render.resize(w,h)
       }
       const pose=poseAt(progress)
-      const {hood,engine,engineRest,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels}=parts
+      const {hood,engine,engineRest,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}=parts
+      const release=pose.openings
+      hood.position.copy(rest[0]).addScaledVector(hoodRelease,release)
+      rightDoor.position.copy(rest[1]).addScaledVector(rightDoorRelease,release)
+      leftDoor.position.copy(rest[2]).addScaledVector(leftDoorRelease,release)
+      trunk.position.copy(rest[3]).addScaledVector(trunkRelease,release)
+      moveExplodedParts(additional,pose)
       hood.rotation.x=pose.hoodAngle
       rightDoor.visible=requestedAngle!=='interior'
       rightDoor.rotation.y=pose.rightDoorAngle
@@ -434,9 +448,9 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
         camera.position.set(-2.55,.63,1.65)
       } else {
         const angle=.75-progress*.25+orbitYaw
-        const elevation=Math.min(.82,Math.max(.04,.21+progress*.34+orbitPitch))
-        const distance=(6.38+progress*2.6)*Math.max(1,(1.39+progress*.15)/camera.aspect)
-        target.set(0,.63+progress*.13,.06+progress*.4)
+        const elevation=Math.min(.88,Math.max(.04,.21+progress*.42+orbitPitch))
+        const distance=(6.38+progress*6.85)*Math.max(1,(1.32+progress*.17)/camera.aspect)
+        target.set(0,.63+progress*progress*.94,.06+progress*.18)
         camera.position.set(-Math.sin(angle)*Math.cos(elevation)*distance,
           Math.sin(elevation)*distance,Math.cos(angle)*Math.cos(elevation)*distance).add(target)
       }

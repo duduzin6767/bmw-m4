@@ -15,8 +15,8 @@ export function PaintStudio(){
     const target=panel.current
     if(!target)return
     const observer=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting){setLoaded(true);observer.disconnect()}
-    },{rootMargin:'160px'})
+      setLoaded(entry.isIntersecting)
+    },{rootMargin:'140px'})
     observer.observe(target)
     return ()=>observer.disconnect()
   },[])

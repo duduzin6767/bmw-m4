@@ -28,7 +28,7 @@ O Vite gera o site estático em `dist/`. `npm run check` executa a verificação
 
 O configurador permite escolher a pintura, o acabamento das rodas e o revestimento dos bancos e das portas. A vista aproxima a roda ou mostra o interior pela abertura lateral quando o acabamento correspondente é selecionado. As preferências ficam gravadas neste navegador. A versão leve do modelo usa Canvas quando WebGL estiver indisponível.
 
-O configurador usa um fundo cinza inspirado em pista. A seção Desmontagem tem uma animação própria que abre o capô, as portas e o porta-malas e separa o motor, as rodas, o para-choque, o radiador e os faróis. A rolagem e o controle deslizante permitem avançar ou voltar na sequência.
+O configurador usa um fundo cinza inspirado em pista. Na seção Modelagem 3D, o capô, as portas e o porta-malas abrem e se afastam. O motor, os componentes de transmissão, as rodas, os discos e pinças de freio, os bancos, os vidros, o painel, o teto, a lataria e as peças das extremidades se separam em etapas. Use a rolagem, o controle deslizante ou o botão Desmontar para percorrer a sequência.
 
 A abertura, o exterior, o interior, o motor, a tecnologia e a galeria usam fotografias da BMW. Os carrosséis avançam a cada 2,75 segundos quando estão visíveis. Os indicadores permitem escolher uma foto, e as setas voltam ou avançam na galeria.
 

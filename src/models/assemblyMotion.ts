@@ -5,25 +5,31 @@ function ease(progress:number, start:number, end:number){
 
 export function poseAt(progress: number) {
   return {
-    hoodAngle: -1.08 * ease(progress,.035,.43),
-    engineRise: .98 * ease(progress,.44,.88),
-    engineForward: .67 * ease(progress,.61,1),
-    rightDoorAngle: 1.12 * ease(progress,.48,.86),
-    leftDoorAngle: -1.12 * ease(progress,.52,.90),
-    trunkAngle: 1.08 * ease(progress,.53,.89),
-    wheelTravel: 1.02 * ease(progress,.61,.99),
-    bumperTravel: 1.16 * ease(progress,.66,1),
-    radiatorTravel: ease(progress,.74,1),
-    headlightTravel: ease(progress,.79,1),
+    hoodAngle:-1.08*ease(progress,.025,.25),
+    engineRise:1.6*ease(progress,.21,.68),
+    engineForward:1.05*ease(progress,.35,.78),
+    rightDoorAngle:1.12*ease(progress,.23,.50),
+    leftDoorAngle:-1.12*ease(progress,.23,.50),
+    trunkAngle:1.08*ease(progress,.24,.52),
+    openings:ease(progress,.64,.96),
+    wheelTravel:1.62*ease(progress,.31,.65),
+    bumperTravel:1.45*ease(progress,.28,.62),
+    radiatorTravel:ease(progress,.35,.67),
+    headlightTravel:ease(progress,.35,.70),
+    brakes:ease(progress,.48,.80),
+    cabin:ease(progress,.55,.87),
+    glass:ease(progress,.58,.90),
+    mechanical:ease(progress,.58,.94),
+    body:ease(progress,.72,1),
   }
 }
 
 export function describePose(progress: number) {
-  if (progress <= .035) return 'Capô fechado'
-  if (progress < .43) return 'Capô abrindo'
-  if (progress < .49) return 'Capô aberto'
-  if (progress < .65) return 'Motor subindo, portas e porta-malas abrindo'
-  if (progress < .79) return 'Rodas e para-choque dianteiro se separando'
-  if (progress < .99) return 'Radiador e faróis se separando'
-  return 'Motor, rodas, para-choque, radiador e faróis separados'
+  if(progress<=.025) return 'Carro montado'
+  if(progress<.21) return 'Capô abrindo'
+  if(progress<.48) return 'Motor saindo e dianteira se separando'
+  if(progress<.66) return 'Rodas, discos e pinças se separando'
+  if(progress<.80) return 'Bancos, vidros e componentes internos saindo'
+  if(progress<.995) return 'Lataria e teto se separando do chassi'
+  return 'Desmontagem completa'
 }

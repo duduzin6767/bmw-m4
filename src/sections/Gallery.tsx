@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {CarouselNavigation} from '../components/CarouselControls'
 import {LargePhoto} from '../components/LargePhoto'
+import {PhotoTransition} from '../components/PhotoTransition'
 import {useCarousel} from '../hooks/useCarousel'
 import {gallery} from '../data/vehicle'
 
@@ -11,6 +12,7 @@ export function Gallery() {
   const dialog = useRef<HTMLDialogElement>(null)
   const slide = gallery[selected]
   const labels=gallery.map(photo=>photo.title)
+  const toPhoto=({image,alt}:typeof slide)=>({src:'/images/'+image+'.webp',alt})
   const keys = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowRight') step(1)
     if (event.key === 'ArrowLeft') step(-1)
@@ -22,7 +24,7 @@ export function Gallery() {
         <h2 id="gallery-title">BMW M4 CSL em fotos</h2>
       </div>
       <button className="gallery-expand" type="button" onClick={() => {dialog.current?.showModal();setExpanded(true)}} aria-label={'Ampliar '+slide.title}>
-        <LargePhoto key={slide.image} src={'/images/'+slide.image+'.webp'} alt={slide.alt}/>
+        <PhotoTransition photo={toPhoto(slide)} previous={carousel.previous===undefined?undefined:toPhoto(gallery[carousel.previous])}/>
         <span aria-hidden="true">+</span>
       </button>
       <CarouselNavigation labels={labels} index={selected} onSelect={carousel.select} onStep={step} controls="gallery-media"/>

@@ -16,8 +16,8 @@ export function Engineering() {
   const reduced=useReducedMotion()
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting){setNear(true);observer.disconnect()}
-    },{rootMargin:'550px'})
+      setNear(entry.isIntersecting)
+    },{rootMargin:'140px'})
     if(root.current) observer.observe(root.current)
     return ()=>observer.disconnect()
   },[])
@@ -46,8 +46,8 @@ export function Engineering() {
     <div className="engine-pin" ref={pinned}>
       <div className="container">
         <div className="engine-heading">
-          <h2 id="engine-title">Explore o M4 CSL</h2>
-          <p>{reduced?'Use o controle para separar as peças e explorar o M4 em 360°.':'Role para separar as peças e arraste o carro para girar em 360°.'}</p>
+          <h2 id="engine-title">Modelagem 3D</h2>
+          <p>{reduced?'Use o controle para desmontar o M4 CSL. Arraste para girar.':'Role a página ou use o controle para desmontar. Arraste para girar.'}</p>
         </div>
         <div className="engine-display">
           <Suspense fallback={<p className="engine-error" role="status">Carregando o modelo 3D…</p>}>
@@ -59,8 +59,9 @@ export function Engineering() {
             <input type="range" min="0" max="100" value={Math.round(progress*100)} aria-valuetext={describePose(progress)}
               onChange={(event)=>seek(Number(event.target.value)/100)} />
           </label>
-          <button type="button" onClick={()=>seek(progress>=.53?0:1)}>{progress>=.53?'Remontar':'Desmontar'}</button>
+          <button type="button" onClick={()=>seek(progress>=.995?0:1)}>{progress>=.995?'Remontar':'Desmontar'}</button>
         </div>
+        <p className="engine-phase">{describePose(progress)}</p>
         <p className="engine-credit">BMW M4 CSL 2023 de <a href={modelCredits.source}>Black Snow</a> · <a href={modelCredits.license}>CC BY 4.0</a>.</p>
       </div>
     </div>
