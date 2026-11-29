@@ -37,7 +37,6 @@
 .metrics-layout {display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,4fr);gap:2rem;align-items:center}
 .metrics-heading p {color:var(--muted);font-size:.85rem;font-weight:550}
 .metrics-heading h2 {margin-top:.35rem;font:650 clamp(1.8rem,3vw,2.65rem)/1 var(--body);letter-spacing:-.055em}
-.metrics-heading::after {display:block;margin-block-start:.8rem}
 .metrics-grid {padding:0}
 .metrics-grid div {padding:0 clamp(.75rem,2vw,1.65rem)}
 .metrics dt {font-size:.85rem;letter-spacing:0;text-transform:none;color:var(--muted)}
@@ -288,36 +287,12 @@
   padding-block-end:clamp(1.5rem,3vw,2.4rem);
   border-bottom:1px solid var(--line);
 }
-.metrics-heading::after,
-#design .detail-body::after,
 .engine-stages button[aria-pressed="true"]::after {
   content:'';
   inline-size:3.5rem;
   block-size:3px;
   background:var(--m-stripe);
 }
-#design .detail-body::after {
-  position:absolute;
-  inset-inline-start:0;
-  inset-block-end:-1px;
-}
-
-/* Draw the accent directly on the full-width section borders. */
-:is(.metrics,.paint-studio,.engine-section,.performance,.technology,.contact,.footer) {
-  position:relative;
-}
-:is(.metrics,.paint-studio,.engine-section,.performance,.technology)::after,
-:is(.technology,.contact,.footer)::before {
-  content:'';
-  position:absolute;
-  inset-inline-start:max(4.25%,calc((100% - 1320px) / 2));
-  inline-size:clamp(3.5rem,5vw,5.5rem);
-  block-size:3px;
-  background:var(--m-stripe);
-  pointer-events:none;
-}
-:is(.metrics,.paint-studio,.engine-section,.performance,.technology)::after {inset-block-end:-1px}
-:is(.technology,.contact,.footer)::before {inset-block-start:-1px}
 #design+.performance {padding-block-start:clamp(2rem,4vw,4rem)}
 .photo-cover .gallery-expand span {z-index:2;right:max(1rem,4.25vw)}
 .photo-cover .gallery-expand:focus-visible {outline-offset:-5px}
@@ -456,4 +431,39 @@
   .engine-timeline button {min-height:2.75rem}
   .paint-preview {height:clamp(142px,25svh,215px)}
   .photo-cover {height:clamp(275px,49svh,455px)}
+}
+
+/* Start each divider at the tricolor accent. */
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology,.contact,.footer) {
+  position:relative;
+}
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology),
+#design .detail-body {
+  border-block-end-color:transparent;
+}
+:is(.technology,.contact,.footer) {border-block-start-color:transparent}
+
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology)::after,
+:is(.technology,.contact,.footer)::before,
+#design .detail-body::after {
+  --stripe-width:clamp(3.5rem,5vw,5.5rem);
+  content:'';
+  position:absolute;
+  inset-inline-start:max(4.25%,calc((100% - 1320px) / 2));
+  inset-inline-end:0;
+  block-size:3px;
+  background:
+    var(--m-stripe) left bottom / var(--stripe-width) 3px no-repeat,
+    linear-gradient(var(--line),var(--line)) right bottom / calc(100% - var(--stripe-width)) 1px no-repeat;
+  pointer-events:none;
+}
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology)::after,
+#design .detail-body::after {inset-block-end:-1px}
+:is(.technology,.contact,.footer)::before {
+  inset-block-start:-1px;
+  background-position:left top,right top;
+}
+#design .detail-body::after {
+  --stripe-width:3.5rem;
+  inset-inline-start:0;
 }
