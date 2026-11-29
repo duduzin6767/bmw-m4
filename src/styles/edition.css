@@ -1,4 +1,7 @@
-:root {--header:4.5rem}
+:root {
+  --header:4.5rem;
+  --m-stripe:linear-gradient(90deg,#62b7e6 0 33%,#204e90 33% 66%,#c93d48 66%);
+}
 .container {width:min(91.5%,1320px)}
 .site-header {
   padding:0;
@@ -291,13 +294,30 @@
   content:'';
   inline-size:3.5rem;
   block-size:3px;
-  background:linear-gradient(90deg,#62b7e6 0 33%,#204e90 33% 66%,#c93d48 66%);
+  background:var(--m-stripe);
 }
 #design .detail-body::after {
   position:absolute;
   inset-inline-start:0;
   inset-block-end:-1px;
 }
+
+/* Draw the accent directly on the full-width section borders. */
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology,.contact,.footer) {
+  position:relative;
+}
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology)::after,
+:is(.technology,.contact,.footer)::before {
+  content:'';
+  position:absolute;
+  inset-inline-start:max(4.25%,calc((100% - 1320px) / 2));
+  inline-size:clamp(3.5rem,5vw,5.5rem);
+  block-size:3px;
+  background:var(--m-stripe);
+  pointer-events:none;
+}
+:is(.metrics,.paint-studio,.engine-section,.performance,.technology)::after {inset-block-end:-1px}
+:is(.technology,.contact,.footer)::before {inset-block-start:-1px}
 #design+.performance {padding-block-start:clamp(2rem,4vw,4rem)}
 .photo-cover .gallery-expand span {z-index:2;right:max(1rem,4.25vw)}
 .photo-cover .gallery-expand:focus-visible {outline-offset:-5px}
