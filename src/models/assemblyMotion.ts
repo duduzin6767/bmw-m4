@@ -6,7 +6,7 @@ function ease(progress:number, start:number, end:number){
 export function poseAt(progress: number) {
   return {
     hoodAngle:-1.08*ease(progress,.025,.25),
-    engineRise:1.6*ease(progress,.21,.68),
+    engineRise:1.6*ease(progress,.21,.60),
     engineForward:1.05*ease(progress,.35,.78),
     rightDoorAngle:1.12*ease(progress,.23,.50),
     leftDoorAngle:-1.12*ease(progress,.23,.50),

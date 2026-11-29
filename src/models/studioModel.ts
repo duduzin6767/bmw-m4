@@ -1,10 +1,11 @@
 import {publicAsset} from '../publicAsset'
 
-export const modelUrl=publicAsset('models/m4-csl-studio.glb')
-export const liteModelUrl=publicAsset('models/m4-csl-studio-lite.glb')
+export const modelUrl=publicAsset('models/m4-competition.glb')
+export const liteModelUrl=publicAsset('models/m4-competition-lite.glb')
 
 export const modelCredits={
-  source:'https://sketchfab.com/3d-models/bmw-m4-csl-2023-26d05968e63b4fc28205cbb9abb0ea41',
+  author:'SRT Performance',
+  source:'https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b',
   license:'https://creativecommons.org/licenses/by/4.0/',
 }
 

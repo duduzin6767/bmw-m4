@@ -5,10 +5,16 @@ import {paintIds,paints} from '../data/paints'
 import {cameraAngles,modelCredits,type CameraAngle} from '../models/studioModel'
 
 const Viewer=lazy(()=>import('../components/EngineViewer'))
+const categories=[
+  {id:'pintura',label:'Pintura',angle:'front'},
+  {id:'rodas',label:'Rodas',angle:'wheel'},
+  {id:'interior',label:'Interior',angle:'interior'},
+] as const
 
 export function PaintStudio(){
   const {paint,setPaint}=usePaint()
   const [angle,setAngle]=useState<CameraAngle>('front')
+  const [category,setCategory]=useState<typeof categories[number]['id']>('pintura')
   const [loaded,setLoaded]=useState(false)
   const panel=useRef<HTMLDivElement>(null)
   useEffect(()=>{
@@ -25,20 +31,9 @@ export function PaintStudio(){
   return <section className="section paint-studio" id="cores" aria-labelledby="paint-title">
     <span id="pintura" className="paint-anchor" aria-hidden="true"/>
     <div className="container paint-studio-layout">
-      <div className="paint-controls">
-        <p className="paint-model">BMW M4 CSL</p>
-        <h2 id="paint-title">Personalize em 3D</h2>
-        {([true,false] as const).map(factory=><fieldset className="paint-options" key={String(factory)}>
-          <legend>{factory?'Pinturas de fábrica':'Pinturas personalizadas'}</legend>
-          {paintIds.filter(id=>paints[id].factory===factory).map(id=><label key={id} className="paint-option" title={paints[id].name}>
-            <input type="radio" name="csl-paint" value={id} checked={paint===id} aria-label={paints[id].name}
-              onClick={()=>setAngle('front')} onChange={()=>{setPaint(id);setAngle('front')}} />
-            <span className="paint-swatch" style={{backgroundColor:paints[id].swatch}} aria-hidden="true"/>
-          </label>)}
-        </fieldset>)}
-        <p className="selected-paint" aria-live="polite">{paints[paint].name}</p>
-        <FinishOptions group="rodas" onPreview={()=>setAngle('wheel')}/>
-        <FinishOptions group="interior" onPreview={()=>setAngle('interior')}/>
+      <div className="paint-studio-heading">
+        <p className="paint-model">BMW M4 Competition</p>
+        <h2 id="paint-title">Personalize seu M4</h2>
       </div>
       <div className="paint-workbench">
         <div ref={panel} className="paint-preview engine-display">
@@ -48,8 +43,25 @@ export function PaintStudio(){
           {cameraAngles.map(({id,label})=><button key={id} type="button" aria-pressed={angle===id}
             onClick={()=>setAngle(id)}>{label}</button>)}
         </div>
-        <p className="engine-credit studio-credit">Modelo por <a href={modelCredits.source}>Black Snow</a> · <a href={modelCredits.license}>CC BY 4.0</a></p>
       </div>
+      <div className="paint-controls">
+        <div className="paint-categories" role="group" aria-label="Opções de personalização">
+          {categories.map(({id,label,angle:preview})=><button key={id} type="button" aria-pressed={category===id}
+            onClick={()=>{setCategory(id);setAngle(preview)}}>{label}</button>)}
+        </div>
+        {category==='pintura' ? <>
+          {([true,false] as const).map(factory=><fieldset className="paint-options" key={String(factory)}>
+            <legend>{factory?'Pinturas de fábrica':'Pinturas personalizadas'}</legend>
+            {paintIds.filter(id=>paints[id].factory===factory).map(id=><label key={id} className="paint-option" title={paints[id].name}>
+              <input type="radio" name="m4-paint" value={id} checked={paint===id} aria-label={paints[id].name}
+                onClick={()=>setAngle('front')} onChange={()=>{setPaint(id);setAngle('front')}} />
+              <span className="paint-swatch" style={{backgroundColor:paints[id].swatch}} aria-hidden="true"/>
+            </label>)}
+          </fieldset>)}
+          <p className="selected-paint" aria-live="polite">{paints[paint].name}</p>
+        </> : <FinishOptions group={category} onPreview={()=>setAngle(category==='rodas'?'wheel':'interior')}/>}
+      </div>
+      <p className="engine-credit studio-credit">Modelo por <a href={modelCredits.source}>{modelCredits.author}</a> · <a href={modelCredits.license}>CC BY 4.0</a></p>
     </div>
   </section>
 }

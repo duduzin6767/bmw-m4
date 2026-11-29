@@ -104,7 +104,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
 
   return <>
     <div ref={host} className={'engine-canvas'+(canOrbit?' engine-orbit':'')+(dragging?' is-dragging':'')}
-      role="img" aria-label={angle==='interior'?'Interior configurável do BMW M4 CSL':angle==='wheel'?'Roda configurável do BMW M4 CSL':`BMW M4 CSL em ${paints[paint].name}`} data-state={state}
+      role="img" aria-label={angle==='interior'?'Interior configurável do BMW M4 Competition':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
       onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}/>
     {canOrbit&&<div className="orbit-actions" aria-label="Controles de visão 360 graus">
       <button type="button" onClick={()=>turn(-Math.PI/6)} aria-label="Girar para a esquerda">‹</button>

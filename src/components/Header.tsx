@@ -1,6 +1,8 @@
 import {useEffect, useRef, useState} from 'react'
 import {MMark, Action} from './Shared'
 
+const sectionLinks:Record<string,string>={desempenho:'design',tecnologia:'interior'}
+
 const navigation = [
   ['Configurar em 3D','cores'], ['Modelagem 3D','engenharia'], ['Exterior','design'], ['Interior','interior'], ['Galeria','galeria'],
 ]
@@ -19,7 +21,7 @@ export function Header() {
       let current='inicio'
       for(const section of sections) {
         if(section.getBoundingClientRect().top>line) break
-        current=section.id
+        current=sectionLinks[section.id]??section.id
       }
       if(window.scrollY>0&&window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3) current='contato'
       setActive(current)

@@ -5,6 +5,13 @@ import {describePose} from '../models/assemblyMotion'
 import {modelCredits} from '../models/studioModel'
 
 const Viewer=lazy(()=>import('../components/EngineViewer'))
+const stages=[
+  {value:0,label:'Montado'},
+  {value:.18,label:'Capô'},
+  {value:.45,label:'Motor'},
+  {value:.73,label:'Rodas e cabine'},
+  {value:1,label:'Desmontado'},
+] as const
 
 export function Engineering() {
   const root=useRef<HTMLElement>(null)
@@ -42,17 +49,25 @@ export function Engineering() {
     manualAt.current=scrollPosition.current
     setProgress(value)
   }
+  const activeStage=progress>=.995?1:progress>=.66?.73:progress>=.21?.45:progress>.025?.18:0
   return <section id="engenharia" ref={root} className={reduced?'engine-section':'engine-section follows-scroll'} aria-labelledby="engine-title">
     <div className="engine-pin" ref={pinned}>
       <div className="container">
         <div className="engine-heading">
-          <h2 id="engine-title">Modelagem 3D</h2>
-          <p>{reduced?'Use o controle para desmontar o M4 CSL. Arraste para girar.':'Role a página ou use o controle para desmontar. Arraste para girar.'}</p>
+          <div>
+            <p className="paint-model">BMW M4 Competition</p>
+            <h2 id="engine-title">Por dentro do M4</h2>
+          </div>
+          <p>{reduced?'Escolha uma etapa para desmontar. Arraste o carro para girar.':'Role a página ou escolha uma etapa. Arraste o carro para girar.'}</p>
         </div>
         <div className="engine-display">
           <Suspense fallback={<p className="engine-error" role="status">Carregando o modelo 3D…</p>}>
             {near&&<Viewer progress={progress} reduced={reduced}/>}
           </Suspense>
+        </div>
+        <div className="engine-stages" role="group" aria-label="Etapas da desmontagem">
+          {stages.map(({value,label})=><button key={value} type="button" aria-pressed={value===activeStage}
+            onClick={()=>seek(value)}>{label}</button>)}
         </div>
         <div className="engine-timeline">
           <label><span className="sr-only">Posição das peças na desmontagem</span>
@@ -62,7 +77,7 @@ export function Engineering() {
           <button type="button" onClick={()=>seek(progress>=.995?0:1)}>{progress>=.995?'Remontar':'Desmontar'}</button>
         </div>
         <p className="engine-phase">{describePose(progress)}</p>
-        <p className="engine-credit">BMW M4 CSL 2023 de <a href={modelCredits.source}>Black Snow</a> · <a href={modelCredits.license}>CC BY 4.0</a>.</p>
+        <p className="engine-credit">Modelo por <a href={modelCredits.source}>{modelCredits.author}</a> · <a href={modelCredits.license}>CC BY 4.0</a>.</p>
       </div>
     </div>
   </section>

@@ -79,6 +79,7 @@ type CpuMesh = {
   projected: Float32Array
   depths: Float32Array
   shading: Float32Array
+  opacity: number
 }
 
 function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveCamera): Render {
@@ -103,8 +104,6 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
   root.updateMatrixWorld(true)
   root.traverse((object)=>{
     if (!(object instanceof Mesh) || !(object.material instanceof MeshStandardMaterial)) return
-    // Leave the headlamp internals visible in the opaque software rasterizer.
-    if (object.name.toLowerCase().startsWith('m4xnme_headlightglass_')) return
     const {geometry, material}=object
     const position=geometry.attributes.position
     const count=position.count
@@ -120,7 +119,7 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
     const normals=geometry.attributes.normal
     const shading=new Float32Array(count*3)
     normalMatrix.getNormalMatrix(object.matrixWorld)
-    const polished=material.metalness>.25||material.name.startsWith('CSL Dark Glass')
+    const polished=material.metalness>.25||material.name.startsWith('M4 Dark Glass')
     const emission=material.emissive.clone().multiplyScalar(material.emissiveIntensity*.28)
     for(let i=0;i<count;i++){
       const normal=vector.set(normals.getX(i),normals.getY(i),normals.getZ(i)).applyNormalMatrix(normalMatrix)
@@ -136,8 +135,9 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
       shading[i*3+2]=rgb&255
     }
     meshes.push({mesh:object, source, indices, projected:new Float32Array(source.count*2),
-      depths:new Float32Array(source.count), shading})
+      depths:new Float32Array(source.count), shading, opacity:material.transparent?material.opacity:1})
   })
+  meshes.sort((a,b)=>b.opacity-a.opacity)
   return {
     resize(w,h) {
       const scale=Math.min(window.devicePixelRatio||1,1.3,1200/w,700/h)
@@ -156,7 +156,7 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
       pixels.fill(0)
       depth.fill(Infinity)
       for(const data of meshes){
-        const {mesh,source,indices,projected:screen,depths,shading}=data
+        const {mesh,source,indices,projected:screen,depths,shading,opacity}=data
         if(!mesh.visible||mesh.parent?.visible===false) continue
         mvp.multiplyMatrices(viewProjection,mesh.matrixWorld)
         for(let i=0;i<source.count;i++){
@@ -169,6 +169,8 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
         }
         for(let i=0;i<indices.length;i+=3) {
           const a=indices[i], b=indices[i+1], c=indices[i+2]
+          const za=depths[a], zb=depths[b], zc=depths[c]
+          if(Math.abs(za)>1||Math.abs(zb)>1||Math.abs(zc)>1) continue
           const ax=screen[a*2], ay=screen[a*2+1]
           const bx=screen[b*2], by=screen[b*2+1]
           const cx=screen[c*2], cy=screen[c*2+1]
@@ -178,7 +180,6 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
           const maxX=Math.min(width-1,Math.ceil(Math.max(ax,bx,cx)))
           const minY=Math.max(0,Math.floor(Math.min(ay,by,cy)))
           const maxY=Math.min(height-1,Math.ceil(Math.max(ay,by,cy)))
-          const za=depths[a], zb=depths[b], zc=depths[c]
           const ca=a*3,cb=b*3,cc=c*3
           const uStep=(by-cy)/area
           const vStep=(cy-ay)/area
@@ -197,7 +198,16 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
               const red=u*shading[ca]+v*shading[cb]+w*shading[cc]
               const green=u*shading[ca+1]+v*shading[cb+1]+w*shading[cc+1]
               const blue=u*shading[ca+2]+v*shading[cb+2]+w*shading[cc+2]
-              pixels[pixel]=0xff000000|(blue<<16)|(green<<8)|red
+              const behind=pixels[pixel]
+              if(opacity===1||behind===0) {
+                pixels[pixel]=(Math.round(opacity*255)<<24)|(blue<<16)|(green<<8)|red
+              } else {
+                const inverse=1-opacity
+                const r=red*opacity+(behind&255)*inverse
+                const g=green*opacity+(behind>>8&255)*inverse
+                const b=blue*opacity+(behind>>16&255)*inverse
+                pixels[pixel]=0xff000000|(b<<16)|(g<<8)|r
+              }
             }
           }
         }
@@ -253,15 +263,15 @@ function applyAppearance(root:Group, appearance:Appearance) {
     const materials=Array.isArray(object.material)?object.material:[object.material]
     for(const material of materials) {
       if(!(material instanceof MeshStandardMaterial)) continue
-      if(material.name.startsWith('CSL Body Paint')) {
+      if(material.name.startsWith('M4 Body Paint')) {
         material.color.setRGB(...(paint.color as readonly [number,number,number]))
         material.metalness=paint.metalness
         material.roughness=paint.roughness
         if(material instanceof MeshPhysicalMaterial) material.clearcoat=paint.clearcoat
-      } else if(material.name.startsWith('CSL Upholstery')) {
+      } else if(material.name.startsWith('M4 Upholstery')) {
         const {color}=upholstery[appearance.interior]
         material.color.setRGB(color[0],color[1],color[2])
-      } else if(material.name.startsWith('CSL Wheel Satin Black')) {
+      } else if(material.name.startsWith('M4 Wheel Finish')) {
         const {color}=rims[appearance.wheel]
         material.color.setRGB(color[0],color[1],color[2])
       }
@@ -299,7 +309,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
   key.shadow.camera.right=4.4
   key.shadow.camera.top=4.4
   key.shadow.camera.bottom=-4.4
-  key.shadow.normalBias=.03
+  key.shadow.normalBias=.045
   key.shadow.bias=-.0001
   scene.add(key)
   const rim=new DirectionalLight(0xd9e7f9,.78)
@@ -333,7 +343,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
     const assembly=assemblyParts(next)
     if(!assembly) {
       disposeModel(next)
-      throw new Error('Peças do BMW M4 CSL ausentes no GLB')
+      throw new Error('Peças do BMW M4 Competition ausentes no GLB')
     }
     applyAppearance(next,appearance)
     if(mode==='webgl') next.traverse((object)=>{
@@ -441,11 +451,11 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       rightHeadlight.position.set(-.61*pose.headlightTravel,.24*pose.headlightTravel,.72*pose.headlightTravel)
       engine.position.set(engineRest.x,engineRest.y+pose.engineRise,engineRest.z+pose.engineForward)
       if(requestedAngle==='interior') {
-        target.set(-.11,.78,-.31)
-        camera.position.set(-1.7,1.02,.22)
+        target.set(.05,.67,.11)
+        camera.position.set(-1.29,.95,-.12)
       } else if(requestedAngle==='wheel') {
-        target.set(-.85,.38,1.44)
-        camera.position.set(-2.55,.63,1.65)
+        target.set(-.85,.38,1.56)
+        camera.position.set(-2.55,.63,1.77)
       } else {
         const angle=.75-progress*.25+orbitYaw
         const elevation=Math.min(.88,Math.max(.04,.21+progress*.42+orbitPitch))

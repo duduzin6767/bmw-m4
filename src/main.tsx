@@ -34,7 +34,7 @@ function App() {
       <div className="container">
         <a className="brand" href="#inicio"><MMark /> <span>BMW M4</span></a>
         <Eyebrow>Beyond Performance</Eyebrow>
-        <p>Projeto editorial independente. Modelo 3D do CSL por Black Snow. Fotografias do CSL pelo <a href={cslPhotography}>BMW Group PressClub</a>. Ficha técnica e imagens do M4 Competition por BMW Brasil.</p>
+        <p>Projeto editorial independente. Modelo 3D do M4 Competition por SRT Performance. Fotografias do CSL pelo <a href={cslPhotography}>BMW Group PressClub</a>. Ficha técnica e imagens do M4 Competition por BMW Brasil.</p>
         <div className="footer-links">
           <a className="text-link" href={links.bmw}>BMW Brasil</a>
           <a className="text-link" href={publicAsset("bmw-m4-projeto.zip")} download>Código-fonte e README</a>

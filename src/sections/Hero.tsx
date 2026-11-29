@@ -27,7 +27,7 @@ export function Hero() {
           <h1 id="hero-title">BMW M4 CSL</h1>
           <p className="hero-model">Competition Sport Lightweight</p>
           <div className="hero-actions">
-            <a className="hero-cta" href="#cores">Personalizar em 3D</a>
+            <a className="hero-cta" href="#cores">Configurar M4 Competition</a>
             <a className="hero-motor-link" href="#galeria">Ver fotos</a>
           </div>
         </div>
