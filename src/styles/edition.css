@@ -34,6 +34,7 @@
 .metrics-layout {display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,4fr);gap:2rem;align-items:center}
 .metrics-heading p {color:var(--muted);font-size:.85rem;font-weight:550}
 .metrics-heading h2 {margin-top:.35rem;font:650 clamp(1.8rem,3vw,2.65rem)/1 var(--body);letter-spacing:-.055em}
+.metrics-heading::after {display:block;margin-block-start:.8rem}
 .metrics-grid {padding:0}
 .metrics-grid div {padding:0 clamp(.75rem,2vw,1.65rem)}
 .metrics dt {font-size:.85rem;letter-spacing:0;text-transform:none;color:var(--muted)}
@@ -284,14 +285,18 @@
   padding-block-end:clamp(1.5rem,3vw,2.4rem);
   border-bottom:1px solid var(--line);
 }
-#design .detail-body::after {
+.metrics-heading::after,
+#design .detail-body::after,
+.engine-stages button[aria-pressed="true"]::after {
   content:'';
+  inline-size:3.5rem;
+  block-size:3px;
+  background:linear-gradient(90deg,#62b7e6 0 33%,#204e90 33% 66%,#c93d48 66%);
+}
+#design .detail-body::after {
   position:absolute;
   inset-inline-start:0;
   inset-block-end:-1px;
-  width:3.5rem;
-  height:3px;
-  background:linear-gradient(90deg,#62b7e6 0 33%,#204e90 33% 66%,#c93d48 66%);
 }
 #design+.performance {padding-block-start:clamp(2rem,4vw,4rem)}
 .photo-cover .gallery-expand span {z-index:2;right:max(1rem,4.25vw)}
@@ -317,10 +322,18 @@
 .engine-heading > p {max-width:22rem;color:var(--muted);font-size:.88rem;line-height:1.4}
 .engine-stages {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;margin-top:.6rem}
 .engine-stages button {
-  min-height:2.6rem;padding:.3rem .18rem;border:0;
+  position:relative;min-height:2.6rem;padding:.3rem .18rem .6rem;border:0;
   color:#425065;background:#eff3f7;font-size:clamp(.64rem,1.5vw,.85rem);font-weight:600;line-height:1.1;
 }
 .engine-stages button[aria-pressed="true"] {background:#172536;color:#fff}
+.engine-stages button[aria-pressed="true"]::after {
+  position:absolute;
+  inset-inline:0;
+  inset-block-end:.3rem;
+  margin-inline:auto;
+  max-inline-size:65%;
+  border-radius:2px;
+}
 .engine-stages button:not([aria-pressed="true"]):hover {background:#dfe8f2}
 .engine-timeline {display:grid;grid-template-columns:minmax(30px,1fr) auto;align-items:center;gap:1rem;padding:.75rem 0 .45rem}
 .engine-timeline input {display:block;width:100%;margin:0;accent-color:#245d96}
