@@ -293,8 +293,19 @@ function assemblyParts(model:Group) {
   const wheels=['wheel-fr','wheel-fl','wheel-rr','wheel-rl'].map(name=>model.getObjectByName(name)).filter(wheel=>wheel!==undefined)
   if(!hood||!engine||!rightDoor||!leftDoor||!trunk||!bumper||!radiator||!leftHeadlight||!rightHeadlight||wheels.length!==4) return
   const rest=[hood,rightDoor,leftDoor,trunk].map(part=>part.position.clone())
+  const engineParts=[
+    {name:'engine-cover',phase:'engineCover',offset:[0,.62,-.12]},
+    {name:'engine-intake-left',phase:'engineLeftIntake',offset:[.77,.26,-.04]},
+    {name:'engine-intake-right',phase:'engineRightIntake',offset:[-.77,.26,-.04]},
+    {name:'engine-front',phase:'engineFront',offset:[0,.12,.52]},
+    {name:'engine-rear',phase:'engineRear',offset:[.15,.10,-.56]},
+  ] as const
+  const engineSections=engineParts.flatMap(({name,phase,offset})=>{
+    const object=engine.getObjectByName(name)
+    return object ? [{object,phase,offset,rest:object.position.clone()}] : []
+  })
   const additional=collectExplodedParts(model,rightDoor,leftDoor)
-  return {hood,engine,engineRest:engine.position.clone(),rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}
+  return {hood,engine,engineRest:engine.position.clone(),engineSections,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}
 }
 
 export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, initial:Appearance):Promise<EngineView> {
@@ -436,7 +447,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
         camera.updateProjectionMatrix()
       }
       const pose=poseAt(progress)
-      const {hood,engine,engineRest,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}=parts
+      const {hood,engine,engineRest,engineSections,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}=parts
       const release=pose.openings
       hood.position.copy(rest[0]).addScaledVector(hoodRelease,release)
       rightDoor.position.copy(rest[1]).addScaledVector(rightDoorRelease,release)
@@ -457,6 +468,10 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       leftHeadlight.position.set(.61*pose.headlightTravel,.24*pose.headlightTravel,.72*pose.headlightTravel)
       rightHeadlight.position.set(-.61*pose.headlightTravel,.24*pose.headlightTravel,.72*pose.headlightTravel)
       engine.position.set(engineRest.x,engineRest.y+pose.engineRise,engineRest.z+pose.engineForward)
+      for(const {object,phase,offset,rest} of engineSections){
+        const separation=pose[phase]
+        object.position.set(rest.x+offset[0]*separation,rest.y+offset[1]*separation,rest.z+offset[2]*separation)
+      }
       if(cabin) {
         // Look around from a fixed point between the front seats.
         const yaw=.37-orbitYaw

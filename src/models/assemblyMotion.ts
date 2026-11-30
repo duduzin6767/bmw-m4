@@ -8,6 +8,11 @@ export function poseAt(progress: number) {
     hoodAngle:-1.08*ease(progress,.025,.25),
     engineRise:1.6*ease(progress,.21,.60),
     engineForward:1.05*ease(progress,.35,.78),
+    engineCover:ease(progress,.33,.49),
+    engineRightIntake:ease(progress,.39,.55),
+    engineLeftIntake:ease(progress,.43,.59),
+    engineFront:ease(progress,.47,.62),
+    engineRear:ease(progress,.51,.66),
     rightDoorAngle:1.12*ease(progress,.23,.50),
     leftDoorAngle:-1.12*ease(progress,.23,.50),
     trunkAngle:1.08*ease(progress,.24,.52),
@@ -27,7 +32,8 @@ export function poseAt(progress: number) {
 export function describePose(progress: number) {
   if(progress<=.025) return 'Carro montado'
   if(progress<.21) return 'Capô abrindo'
-  if(progress<.48) return 'Motor saindo e dianteira se separando'
+  if(progress<.38) return 'Motor saindo do cofre'
+  if(progress<.60) return 'Tampa e componentes do motor se separando'
   if(progress<.66) return 'Rodas, discos e pinças se separando'
   if(progress<.80) return 'Bancos, vidros e componentes internos saindo'
   if(progress<.995) return 'Lataria e teto se separando do chassi'

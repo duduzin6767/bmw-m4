@@ -1,7 +1,7 @@
 import {publicAsset} from '../publicAsset'
 
-export const modelUrl=publicAsset('models/m4-competition.glb')
-export const liteModelUrl=publicAsset('models/m4-competition-lite.glb')
+export const modelUrl=publicAsset('models/m4-competition-teardown.glb')
+export const liteModelUrl=publicAsset('models/m4-competition-teardown-lite.glb')
 
 export const modelCredits={
   author:'SRT Performance',

@@ -8,7 +8,7 @@ const Viewer=lazy(()=>import('../components/EngineViewer'))
 const stages=[
   {value:0,label:'Montado'},
   {value:.18,label:'Capô'},
-  {value:.45,label:'Motor'},
+  {value:.56,label:'Motor'},
   {value:.73,label:'Rodas e cabine'},
   {value:1,label:'Desmontado'},
 ] as const
@@ -53,7 +53,7 @@ export function Engineering() {
     if(!reduced) setScrollMode(false)
     setProgress(value)
   }
-  const activeStage=progress>=.995?1:progress>=.66?.73:progress>=.21?.45:progress>.025?.18:0
+  const activeStage=progress>=.995?1:progress>=.66?.73:progress>=.21?.56:progress>.025?.18:0
   return <section id="engenharia" ref={root} className={reduced?'engine-section':'engine-section follows-scroll'} aria-labelledby="engine-title">
     <div className="engine-pin" ref={pinned}>
       <div className="container">
