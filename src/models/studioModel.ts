@@ -16,3 +16,11 @@ export const cameraAngles=[
 ] as const
 
 export type CameraAngle=typeof cameraAngles[number]['id']
+
+export const inspectionParts={
+  chassis:{label:'Chassi',title:'Chassi · assoalho e base do bagageiro',progress:0},
+  engine:{label:'Motor',title:'Motor · tampa, dutos e acessórios',progress:.66},
+  brakes:{label:'Freios',title:'Freio dianteiro · disco e pinça',progress:0},
+} as const
+
+export type InspectionPart=keyof typeof inspectionParts
