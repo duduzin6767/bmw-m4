@@ -275,6 +275,7 @@
   text-wrap:balance;
   text-shadow:0 2px 14px #10151a9c;
 }
+.gallery-stage.photo-cover {height:clamp(375px,77svh,930px)}
 .gallery-stage .photo-cover-title {padding-inline:clamp(1rem,4vw,5.5rem)}
 #design {
   padding-block-start:clamp(2.5rem,5vw,5.3rem);
@@ -340,11 +341,11 @@
 }
 .csl-interior-gallery .photo-cover {
   height:auto;
-  aspect-ratio:3/2;
+  aspect-ratio:8/5;
   background:#10151a;
 }
 .csl-interior-gallery .photo-cover picture {position:absolute;inset:0}
-.csl-interior-gallery .photo-cover img {object-fit:contain;object-position:center}
+.csl-interior-gallery .photo-cover img {object-position:center}
 .csl-interior-gallery .photo-cover::after {background:linear-gradient(180deg,#10151ac2,transparent 40%)}
 .csl-interior-gallery .photo-carousel-controls {padding-inline:0}
 @media(max-width:760px) {
@@ -428,6 +429,7 @@
   .engine-timeline button {min-height:2.75rem}
   .paint-preview {height:clamp(142px,25svh,215px)}
   .photo-cover {height:clamp(275px,49svh,455px)}
+  .gallery-stage.photo-cover {height:clamp(300px,54svh,500px)}
 }
 
 /* Start each divider at the tricolor accent. */
