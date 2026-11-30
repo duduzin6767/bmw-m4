@@ -12,7 +12,7 @@ export const modelCredits={
 export const cameraAngles=[
   {id:'front',label:'Carro'},
   {id:'wheel',label:'Roda'},
-  {id:'interior',label:'Interior'},
+  {id:'interior',label:'Interior 360°'},
 ] as const
 
 export type CameraAngle=typeof cameraAngles[number]['id']

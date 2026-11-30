@@ -1,4 +1,4 @@
-import {useEffect, useEffectEvent, useRef, useState, type PointerEvent} from 'react'
+import {useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent} from 'react'
 import {createEngineView} from '../models/engineRenderer'
 import type {CameraAngle} from '../models/studioModel'
 import {usePaint} from './PaintProvider'
@@ -11,7 +11,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
   const {paint,interior,wheel}=usePaint()
   const updateAppearance=useRef<(appearance:Appearance)=>void>(zero)
   const updateOrbit=useRef<(yaw:number,pitch:number)=>void>(zero)
-  const orbit=useRef({yaw:0,pitch:0})
+  const orbits=useRef({front:{yaw:0,pitch:0},interior:{yaw:0,pitch:0}})
   const pointer=useRef<{id:number;x:number;y:number}|null>(null)
   const host=useRef<HTMLDivElement>(null)
   const requestDraw=useRef<()=>void>(zero)
@@ -49,7 +49,8 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
       if(abort.signal.aborted){loaded.dispose();return}
       view=loaded
       view.setAppearance(current().appearance)
-      view.setOrbit(orbit.current.yaw,orbit.current.pitch)
+      const initialOrbit=orbits.current[current().angle==='interior'?'interior':'front']
+      view.setOrbit(initialOrbit.yaw,initialOrbit.pitch)
       updateAppearance.current=(next)=>view?.setAppearance(next)
       updateOrbit.current=(yaw,pitch)=>{view?.setOrbit(yaw,pitch);schedule()}
       const desired=current()
@@ -76,11 +77,17 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
   useEffect(()=>requestDraw.current(),[angle,progress,reduced])
   useEffect(()=>updateAppearance.current({paint,interior,wheel}),[paint,interior,wheel])
 
-  const canOrbit=angle==='front'&&state==='ready'
+  const cabin=angle==='interior'
+  const orbit=orbits.current[cabin?'interior':'front']
+  useEffect(()=>{
+    updateOrbit.current(orbit.yaw,orbit.pitch)
+  },[orbit])
+
+  const canOrbit=angle!=='wheel'&&state==='ready'
   const turn=(yaw:number,pitch=0)=>{
-    orbit.current.yaw=(orbit.current.yaw+yaw)%(Math.PI*2)
-    orbit.current.pitch=Math.max(-.28,Math.min(.57,orbit.current.pitch+pitch))
-    updateOrbit.current(orbit.current.yaw,orbit.current.pitch)
+    orbit.yaw=(orbit.yaw+yaw)%(Math.PI*2)
+    orbit.pitch=Math.max(cabin?-1.12:-.28,Math.min(cabin?1.22:.57,orbit.pitch+pitch))
+    updateOrbit.current(orbit.yaw,orbit.pitch)
   }
   const start=(event:PointerEvent<HTMLDivElement>)=>{
     if(!canOrbit||pointer.current||(event.pointerType==='mouse'&&event.button!==0)) return
@@ -101,15 +108,29 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
     setDragging(false)
   }
   const reset=()=>{
-    orbit.current={yaw:0,pitch:0}
+    orbit.yaw=0
+    orbit.pitch=0
     updateOrbit.current(0,0)
+  }
+
+  function handleCabinKeys(event:KeyboardEvent){
+    const step=Math.PI/12
+    switch(event.key){
+      case 'ArrowLeft': turn(-step); break
+      case 'ArrowRight': turn(step); break
+      case 'ArrowUp': turn(0,step); break
+      case 'ArrowDown': turn(0,-step); break
+      case 'Home': reset(); break
+      default: return
+    }
+    event.preventDefault()
   }
 
   return <>
     <div ref={host} className={'engine-canvas'+(canOrbit?' engine-orbit':'')+(dragging?' is-dragging':'')}
-      role="img" tabIndex={-1} aria-label={angle==='interior'?'Interior configurável do BMW M4 Competition':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
+      role="img" tabIndex={cabin&&canOrbit?0:-1} onKeyDown={cabin&&canOrbit?handleCabinKeys:undefined} aria-label={angle==='interior'?'Interior 360 graus do BMW M4 Competition. Use as setas para olhar ao redor e Home para centralizar.':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
       onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}/>
-    {canOrbit&&<div className="orbit-actions" role="group" aria-label="Controles de visão 360 graus">
+    {canOrbit&&<div className="orbit-actions" role="group" aria-label="Controles de visão 360 graus" onKeyDown={cabin?handleCabinKeys:undefined}>
       <button type="button" onClick={()=>turn(-Math.PI/6)} aria-label="Girar para a esquerda">‹</button>
       <button type="button" onClick={()=>turn(Math.PI/6)} aria-label="Girar para a direita">›</button>
       <button type="button" onClick={reset}>Centralizar</button>

@@ -423,9 +423,16 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       if(!w||!h||!render||!parts) return
       if(w!==width||h!==height){
         width=w; height=h
-        camera.aspect=w/h
-        camera.updateProjectionMatrix()
         render.resize(w,h)
+      }
+      const cabin=requestedAngle==='interior'
+      const fov=cabin?72:34
+      const near=cabin ? .025 : .1
+      if(camera.aspect!==w/h||camera.fov!==fov||camera.near!==near){
+        camera.aspect=w/h
+        camera.fov=fov
+        camera.near=near
+        camera.updateProjectionMatrix()
       }
       const pose=poseAt(progress)
       const {hood,engine,engineRest,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}=parts
@@ -436,7 +443,6 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       trunk.position.copy(rest[3]).addScaledVector(trunkRelease,release)
       moveExplodedParts(additional,pose)
       hood.rotation.x=pose.hoodAngle
-      rightDoor.visible=requestedAngle!=='interior'
       rightDoor.rotation.y=pose.rightDoorAngle
       leftDoor.rotation.y=pose.leftDoorAngle
       trunk.rotation.x=pose.trunkAngle
@@ -450,9 +456,13 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       leftHeadlight.position.set(.61*pose.headlightTravel,.24*pose.headlightTravel,.72*pose.headlightTravel)
       rightHeadlight.position.set(-.61*pose.headlightTravel,.24*pose.headlightTravel,.72*pose.headlightTravel)
       engine.position.set(engineRest.x,engineRest.y+pose.engineRise,engineRest.z+pose.engineForward)
-      if(requestedAngle==='interior') {
-        target.set(.05,.67,.11)
-        camera.position.set(-1.29,.95,-.12)
+      if(cabin) {
+        // Look around from a fixed point between the front seats.
+        const yaw=.37-orbitYaw
+        const pitch=orbitPitch-.19
+        camera.position.set(-.10,1.08,-.02)
+        target.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+          .add(camera.position)
       } else if(requestedAngle==='wheel') {
         target.set(-.85,.38,1.56)
         camera.position.set(-2.55,.63,1.77)
