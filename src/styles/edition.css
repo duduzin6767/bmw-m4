@@ -184,47 +184,41 @@
 .orbit-actions button[aria-label] {font-size:1.15rem}
 
 .csl-hero {
-  position:relative;
-  isolation:isolate;
   display:grid;
-  min-height:clamp(540px,calc(91svh - var(--header)),900px);
-  color:#fff;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);
+  grid-template-areas:"intro photo";
+  background:var(--page);
+}
+.hero-frame {
+  grid-area:photo;
+  position:relative;
+  min-height:clamp(475px,calc(78svh - var(--header)),770px);
+  overflow:hidden;
   background:#17212a;
 }
-.hero-frame,.hero-frame::after {position:absolute;inset:0}
-.hero-frame {overflow:hidden}
-.hero-frame::after {
-  content:'';
-  pointer-events:none;
-  background:
-    linear-gradient(0deg,#0a1018ed 0%,#0a101859 33%,transparent 65%),
-    linear-gradient(83deg,#0b101aa6 0%,#0b101a4d 34%,transparent 62%);
-}
 .hero-frame picture,.hero-frame img {display:block;width:100%;height:100%}
-.hero-frame img {object-fit:cover;object-position:center 53%}
+.hero-frame img {object-fit:cover;object-position:center 51%}
+.hero-frame img[src$="/csl-frente.webp"] {object-position:center 58%}
+.hero-frame img[src$="/csl-traseira.webp"] {object-position:center 68%}
 .hero-layout {
-  position:relative;display:grid;align-content:end;
-  justify-items:start;
-  text-align:start;
-  padding-inline:clamp(1rem,4vw,5.5rem);
-  padding-block:2.2rem clamp(5rem,7vw,6.5rem);
-  pointer-events:none;
+  grid-area:intro;
+  display:flex;
+  align-items:center;
+  padding:clamp(2rem,5vw,5rem) clamp(1.5rem,4.25vw,5.5rem);
 }
-.hero-layout a {pointer-events:auto}
-.hero-intro {max-width:50rem;text-shadow:0 2px 18px #0a101890}
-.hero-concept {font-size:.86rem;letter-spacing:.09em;font-weight:600;text-transform:uppercase}
-.csl-hero h1 {font:680 clamp(3.75rem,7.2vw,8rem)/.94 var(--body);letter-spacing:-.075em;margin:.55rem 0 .75rem}
-.hero-model {font-size:clamp(1rem,1.7vw,1.45rem);letter-spacing:-.02em}
-.hero-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1.25rem;margin-top:1.35rem;text-shadow:none}
+.hero-intro {min-width:0}
+.hero-concept {color:var(--muted);font-size:.76rem;letter-spacing:.09em;font-weight:650;text-transform:uppercase}
+.csl-hero h1 {font:680 clamp(2.9rem,4.65vw,5.5rem)/.98 var(--body);letter-spacing:-.075em;margin:.65rem 0 .8rem}
+.hero-model {color:var(--muted);font-size:clamp(.95rem,1.45vw,1.25rem);letter-spacing:-.02em}
+.hero-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.25rem;margin-top:1.35rem}
 .hero-cta {display:inline-flex;align-items:center;min-height:3.05rem;padding:.55rem 1.2rem;background:#1763ad;color:#fff;font-weight:650;font-size:.9rem}
 .hero-cta:hover {background:#144f8c}
-.hero-motor-link {font-size:.875rem;font-weight:600;text-decoration:underline;text-underline-offset:.25em;text-decoration-color:#ffffffb3}
-@media(max-width:740px) {
-  .csl-hero {min-height:clamp(525px,82svh,690px)}
-  .hero-layout {padding-block:2rem 5rem}
-  .csl-hero h1 {font-size:clamp(3.15rem,11vw,5.4rem)}
-  .hero-frame img {object-position:55% center}
-  .hero-frame::after {background:linear-gradient(0deg,#0a1018f2 0%,#0a1018ba 31%,transparent 69%)}
+.hero-motor-link {font-size:.875rem;font-weight:600;text-decoration:underline;text-underline-offset:.25em;text-decoration-color:#607185}
+@media(max-width:850px) {
+  .csl-hero {grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "intro"}
+  .hero-frame {min-height:0;aspect-ratio:1.52}
+  .hero-layout {padding:1.65rem max(1rem,4.25vw) 1.85rem}
+  .csl-hero h1 {font-size:clamp(2.6rem,9vw,4.8rem)}
 }
 .photo-carousel-frame {aspect-ratio:1.55;overflow:hidden;background:#edf0f4}
 .photo-carousel-frame img {
