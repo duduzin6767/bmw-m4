@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {FinishOptions} from '../components/FinishOptions'
-import {usePaint} from '../components/PaintProvider'
+import {defaultAppearance,usePaint} from '../components/PaintProvider'
+import {rims,upholstery} from '../data/finishes'
 import {paintIds,paints} from '../data/paints'
 import {cameraAngles,modelCredits,type CameraAngle} from '../models/studioModel'
 
@@ -12,7 +13,8 @@ const categories=[
 ] as const
 
 export function PaintStudio(){
-  const {paint,setPaint}=usePaint()
+  const {paint,interior,wheel,setPaint,setInterior,setWheel}=usePaint()
+  const [notice,setNotice]=useState('')
   const [angle,setAngle]=useState<CameraAngle>('front')
   const [category,setCategory]=useState<typeof categories[number]['id']>('pintura')
   const [loaded,setLoaded]=useState(false)
@@ -26,6 +28,16 @@ export function PaintStudio(){
     observer.observe(target)
     return ()=>observer.disconnect()
   },[])
+
+  const isDefault=paint===defaultAppearance.paint&&interior===defaultAppearance.interior&&wheel===defaultAppearance.wheel
+  function restore(){
+    setPaint(defaultAppearance.paint)
+    setInterior(defaultAppearance.interior)
+    setWheel(defaultAppearance.wheel)
+    setCategory('pintura')
+    setAngle('front')
+    setNotice('Configuração padrão restaurada.')
+  }
 
   const loading=<p className="engine-error" role="status">Carregando o configurador 3D…</p>
   return <section className="section paint-studio" id="cores" aria-labelledby="paint-title">
@@ -54,12 +66,21 @@ export function PaintStudio(){
             <legend>{factory?'Pinturas de fábrica':'Pinturas personalizadas'}</legend>
             {paintIds.filter(id=>paints[id].factory===factory).map(id=><label key={id} className="paint-option" title={paints[id].name}>
               <input type="radio" name="m4-paint" value={id} checked={paint===id} aria-label={paints[id].name}
-                onClick={()=>setAngle('front')} onChange={()=>{setPaint(id);setAngle('front')}} />
+                onClick={()=>setAngle('front')} onChange={()=>{setNotice('');setPaint(id);setAngle('front')}} />
               <span className="paint-swatch" style={{backgroundColor:paints[id].swatch}} aria-hidden="true"/>
             </label>)}
           </fieldset>)}
-          <p className="selected-paint" aria-live="polite">{paints[paint].name}</p>
-        </> : <FinishOptions group={category} onPreview={()=>setAngle(category==='rodas'?'wheel':'interior')}/>}
+        </> : <FinishOptions group={category} onPreview={()=>{setNotice('');setAngle(category==='rodas'?'wheel':'interior')}}/>}
+        <div className="configuration-summary">
+          <h3>Sua configuração</h3>
+          <dl>
+            <div><dt>Pintura</dt><dd>{paints[paint].name}</dd></div>
+            <div><dt>Rodas</dt><dd>{rims[wheel].name}</dd></div>
+            <div><dt>Interior</dt><dd>{upholstery[interior].name}</dd></div>
+          </dl>
+          <button type="button" aria-disabled={isDefault} onClick={()=>{if(!isDefault) restore()}}>Restaurar padrão</button>
+          <p className="sr-only" role="status">{notice}</p>
+        </div>
       </div>
       <p className="engine-credit studio-credit">Modelo por <a href={modelCredits.source}>{modelCredits.author}</a> · <a href={modelCredits.license}>CC BY 4.0</a></p>
     </div>

@@ -26,11 +26,11 @@ O Vite gera o site estático em `dist/`. `npm run check` executa a verificação
 
 ## Configurador 3D e fotografias
 
-O configurador do BMW M4 Competition permite escolher a pintura, o acabamento das rodas e o revestimento dos bancos e das portas. A vista aproxima a roda ou mostra o interior pela abertura lateral quando o acabamento correspondente é selecionado. As preferências ficam gravadas neste navegador. A versão leve do modelo usa Canvas quando WebGL estiver indisponível.
+O configurador do BMW M4 Competition permite escolher a pintura, o acabamento das rodas e o revestimento dos bancos e das portas. A vista aproxima a roda ou mostra o interior pela abertura lateral quando o acabamento correspondente é selecionado. Confira as três escolhas em Sua configuração ou use Restaurar padrão. As preferências ficam gravadas neste navegador. A versão leve do modelo usa Canvas quando WebGL estiver indisponível.
 
-O configurador usa um fundo cinza inspirado em pista. Na seção Modelagem 3D, o capô, as portas e o porta-malas abrem e se afastam. O motor, as rodas, os discos e pinças de freio, os bancos, os vidros, o painel, o teto, a lataria e as peças das extremidades se separam em etapas. Use a rolagem, os atalhos de etapa, o controle deslizante ou o botão Desmontar para percorrer a sequência.
+O configurador usa um fundo cinza inspirado em pista. Na seção Desmontagem 3D, o capô, as portas e o porta-malas abrem e se afastam. O motor, as rodas, os discos e pinças de freio, os bancos, os vidros, o painel, o teto, a lataria e as peças das extremidades se separam em etapas. Escolher uma etapa, mover o controle deslizante ou usar Desmontar pausa o acompanhamento da rolagem. Use Seguir a rolagem para reativá-lo.
 
-A abertura, o exterior, o interior, o motor, a tecnologia e a galeria usam fotografias da BMW. Os carrosséis avançam a cada 2,75 segundos quando estão visíveis. Os indicadores permitem escolher uma foto, e as setas voltam ou avançam na galeria.
+A abertura, o exterior, o interior, o motor, a tecnologia e a galeria usam fotografias da BMW. Os carrosséis avançam automaticamente enquanto estão visíveis e pausam durante a interação com os controles ou quando o navegador prefere movimento reduzido. Use os indicadores, os botões ou as setas do teclado para navegar.
 
 ## Informações e créditos
 

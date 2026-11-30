@@ -14,8 +14,9 @@ export function Gallery() {
   const labels=gallery.map(photo=>photo.title)
   const toPhoto=({image,alt}:typeof slide)=>({src:'/images/'+image+'.webp',alt})
   const keys = (event: React.KeyboardEvent) => {
-    if (event.key === 'ArrowRight') step(1)
-    if (event.key === 'ArrowLeft') step(-1)
+    if (event.defaultPrevented||(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')) return
+    event.preventDefault()
+    step(event.key==='ArrowRight'?1:-1)
   }
   useEffect(() => () => dialog.current?.close(), [])
   return <section className="section" id="galeria" onKeyDown={keys} aria-labelledby="gallery-title">

@@ -8,8 +8,10 @@ type StudioStyle = Appearance & {
   setWheel:(wheel:RimId)=>void
 }
 
+export const defaultAppearance:Appearance={paint:defaultPaint,interior:'laranja',wheel:'grafite'}
+
 const PaintContext = createContext<StudioStyle>({
-  paint:defaultPaint,interior:'laranja',wheel:'grafite',
+  ...defaultAppearance,
   setPaint:()=>{},setInterior:()=>{},setWheel:()=>{},
 })
 
@@ -32,9 +34,9 @@ const interiorIds=Object.keys(upholstery) as UpholsteryId[]
 const wheelIds=Object.keys(rims) as RimId[]
 
 export function PaintProvider({children}:{children:ReactNode}) {
-  const [paint,setPaint]=useSavedChoice('m4-csl-pintura',paintIds,defaultPaint)
-  const [interior,setInterior]=useSavedChoice('m4-csl-interior',interiorIds,'laranja')
-  const [wheel,setWheel]=useSavedChoice('m4-csl-rodas',wheelIds,'grafite')
+  const [paint,setPaint]=useSavedChoice('m4-csl-pintura',paintIds,defaultAppearance.paint)
+  const [interior,setInterior]=useSavedChoice('m4-csl-interior',interiorIds,defaultAppearance.interior)
+  const [wheel,setWheel]=useSavedChoice('m4-csl-rodas',wheelIds,defaultAppearance.wheel)
   return <PaintContext.Provider value={{paint,setPaint,interior,setInterior,wheel,setWheel}}>{children}</PaintContext.Provider>
 }
 

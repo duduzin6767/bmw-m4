@@ -4,7 +4,7 @@ import {MMark, Action} from './Shared'
 const sectionLinks:Record<string,string>={desempenho:'design',tecnologia:'interior'}
 
 const navigation = [
-  ['Configurar em 3D','cores'], ['Modelagem 3D','engenharia'], ['Exterior','design'], ['Interior','interior'], ['Galeria','galeria'],
+  ['Configurar em 3D','cores'], ['Desmontagem 3D','engenharia'], ['Exterior','design'], ['Interior','interior'], ['Galeria','galeria'],
 ]
 
 export function Header() {
@@ -45,7 +45,7 @@ export function Header() {
     return () => document.removeEventListener('pointerdown', dismiss)
   }, [open])
 
-  const currentLabel=navigation.find(([,id])=>id===active)?.[0]
+  const currentLabel=active==='contato'?'Contato':navigation.find(([,id])=>id===active)?.[0]
   const navigate=(id:string)=>{setActive(id);setOpen(false)}
   return <header ref={header} className="site-header" onKeyDown={(event) => {
     if (event.key === 'Escape' && open) {

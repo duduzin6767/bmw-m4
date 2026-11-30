@@ -17,6 +17,8 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
   const requestDraw=useRef<()=>void>(zero)
   const [state,setState]=useState<'loading'|'ready'|'error'>('loading')
   const [dragging,setDragging]=useState(false)
+  const [attempt,setAttempt]=useState(0)
+  const retry=useRef<HTMLButtonElement>(null)
   const current=useEffectEvent(()=>({appearance:{paint,interior,wheel},angle,progress,reduced}))
 
   useEffect(()=>{
@@ -53,6 +55,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
       const desired=current()
       displayed=desired.progress
       view.draw(desired.angle,displayed)
+      if(document.activeElement===retry.current) element.focus()
       setState('ready')
       requestDraw.current=schedule
       observer=new ResizeObserver(schedule)
@@ -69,7 +72,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
       updateOrbit.current=zero
       view?.dispose()
     }
-  },[])
+  },[attempt])
   useEffect(()=>requestDraw.current(),[angle,progress,reduced])
   useEffect(()=>updateAppearance.current({paint,interior,wheel}),[paint,interior,wheel])
 
@@ -104,14 +107,23 @@ export default function EngineViewer({angle='front',progress=0,reduced=false}:{a
 
   return <>
     <div ref={host} className={'engine-canvas'+(canOrbit?' engine-orbit':'')+(dragging?' is-dragging':'')}
-      role="img" aria-label={angle==='interior'?'Interior configurável do BMW M4 Competition':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
+      role="img" tabIndex={-1} aria-label={angle==='interior'?'Interior configurável do BMW M4 Competition':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
       onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}/>
-    {canOrbit&&<div className="orbit-actions" aria-label="Controles de visão 360 graus">
+    {canOrbit&&<div className="orbit-actions" role="group" aria-label="Controles de visão 360 graus">
       <button type="button" onClick={()=>turn(-Math.PI/6)} aria-label="Girar para a esquerda">‹</button>
       <button type="button" onClick={()=>turn(Math.PI/6)} aria-label="Girar para a direita">›</button>
       <button type="button" onClick={reset}>Centralizar</button>
     </div>}
-    {state==='loading'&&<p className="engine-error" role="status">Carregando o modelo 3D…</p>}
-    {state==='error'&&<p className="engine-error" role="status">O visualizador 3D está indisponível neste navegador.</p>}
+    {state!=='ready'&&<div className="engine-error engine-feedback">
+      <p role="status">{state==='loading'?'Carregando o modelo 3D…':'Não foi possível carregar o modelo 3D.'}</p>
+      {(attempt>0||state==='error')&&<div className="engine-recovery">
+        <button ref={retry} type="button" aria-disabled={state==='loading'} onClick={()=>{
+          if(state==='loading') return
+          setState('loading')
+          setAttempt(value=>value+1)
+        }}>Tentar novamente</button>
+        <a href="#galeria">Ver fotos</a>
+      </div>}
+    </div>}
   </>
 }
