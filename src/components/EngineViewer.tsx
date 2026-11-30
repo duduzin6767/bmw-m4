@@ -1,20 +1,17 @@
 import {useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent} from 'react'
 import {createEngineView} from '../models/engineRenderer'
-import {inspectionParts,type CameraAngle,type InspectionPart} from '../models/studioModel'
+import type {CameraAngle} from '../models/studioModel'
 import {usePaint} from './PaintProvider'
 import {paints} from '../data/paints'
 
 const zero=()=>{}
 
-export default function EngineViewer({angle='front',progress=0,reduced=false,animatePreview=false,inspection}:{
-  angle?:CameraAngle;progress?:number;reduced?:boolean;animatePreview?:boolean;inspection?:InspectionPart
+export default function EngineViewer({angle='front',progress=0,reduced=false,animatePreview=false}:{
+  angle?:CameraAngle;progress?:number;reduced?:boolean;animatePreview?:boolean
 }) {
   const {paint,interior,wheel}=usePaint()
   const updateOrbit=useRef<(yaw:number,pitch:number)=>void>(zero)
-  const orbits=useRef({
-    front:{yaw:0,pitch:0},interior:{yaw:0,pitch:0},chassis:{yaw:0,pitch:0},
-    engine:{yaw:0,pitch:0},brakes:{yaw:0,pitch:0},
-  })
+  const orbits=useRef({front:{yaw:0,pitch:0},interior:{yaw:0,pitch:0}})
   const pointer=useRef<{id:number;x:number;y:number}|null>(null)
   const host=useRef<HTMLDivElement>(null)
   const previewFrame=useRef<HTMLCanvasElement>(null)
@@ -24,7 +21,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
   const [dragging,setDragging]=useState(false)
   const [attempt,setAttempt]=useState(0)
   const retry=useRef<HTMLButtonElement>(null)
-  const current=useEffectEvent(()=>({appearance:{paint,interior,wheel},angle,progress,reduced,inspection}))
+  const current=useEffectEvent(()=>({appearance:{paint,interior,wheel},angle,progress,reduced}))
 
   useEffect(()=>{
     const element=host.current
@@ -36,7 +33,6 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
     let last=0
     let displayed=current().progress
     let drawnAngle=current().angle
-    let drawnInspection=current().inspection
     let drawnAppearance=current().appearance
     const draw=(time:number)=>{
       timer=0
@@ -49,22 +45,21 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
       const desired=current()
       const next=desired.appearance
       const appearanceChanged=next.paint!==drawnAppearance.paint||next.interior!==drawnAppearance.interior||next.wheel!==drawnAppearance.wheel
-      const angleChanged=desired.angle!==drawnAngle||desired.inspection!==drawnInspection
+      const angleChanged=desired.angle!==drawnAngle
       if(desired.reduced) previewAnimation.current?.cancel()
       const overlay=previewFrame.current
       const needsFade=overlay&&!desired.reduced&&previewAnimation.current?.playState!=='running'&&(angleChanged||appearanceChanged)
       const copied=needsFade&&view.copyFrame(overlay)
       if(angleChanged){
-        const nextOrbit=orbits.current[desired.inspection??(desired.angle==='interior'?'interior':'front')]
+        const nextOrbit=orbits.current[desired.angle==='interior'?'interior':'front']
         view.setOrbit(nextOrbit.yaw,nextOrbit.pitch)
       }
       if(appearanceChanged) view.setAppearance(next)
       drawnAngle=desired.angle
-      drawnInspection=desired.inspection
       drawnAppearance=next
       const change=desired.progress-displayed
       displayed=desired.reduced||Math.abs(change)<.005 ? desired.progress : displayed+change*.32
-      view.draw(desired.angle,displayed,desired.inspection)
+      view.draw(desired.angle,displayed)
       if(copied&&overlay){
         previewAnimation.current=overlay.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out'})
       }
@@ -76,10 +71,9 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
       view=loaded
       const desired=current()
       drawnAngle=desired.angle
-      drawnInspection=desired.inspection
       drawnAppearance=desired.appearance
       view.setAppearance(drawnAppearance)
-      const initialOrbit=orbits.current[drawnInspection??(drawnAngle==='interior'?'interior':'front')]
+      const initialOrbit=orbits.current[drawnAngle==='interior'?'interior':'front']
       view.setOrbit(initialOrbit.yaw,initialOrbit.pitch)
       updateOrbit.current=(yaw,pitch)=>{
         previewAnimation.current?.cancel()
@@ -87,7 +81,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
         schedule()
       }
       displayed=desired.progress
-      view.draw(desired.angle,displayed,desired.inspection)
+      view.draw(desired.angle,displayed)
       if(document.activeElement===retry.current) element.focus()
       setState('ready')
       requestDraw.current=schedule
@@ -107,10 +101,10 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
       view?.dispose()
     }
   },[attempt])
-  useEffect(()=>requestDraw.current(),[angle,progress,reduced,paint,interior,wheel,inspection])
+  useEffect(()=>requestDraw.current(),[angle,progress,reduced,paint,interior,wheel])
 
   const cabin=angle==='interior'
-  const orbit=orbits.current[inspection??(cabin?'interior':'front')]
+  const orbit=orbits.current[cabin?'interior':'front']
 
   const canOrbit=angle!=='wheel'&&state==='ready'
   const turn=(yaw:number,pitch=0)=>{
@@ -158,7 +152,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
 
   return <>
     <div ref={host} className={'engine-canvas'+(canOrbit?' engine-orbit':'')+(dragging?' is-dragging':'')}
-      role="img" tabIndex={cabin&&canOrbit?0:-1} onKeyDown={cabin&&canOrbit?handleCabinKeys:undefined} aria-label={inspection?inspectionParts[inspection].title:angle==='interior'?'Interior 360 graus do BMW M4 Competition. Use as setas para olhar ao redor e Home para centralizar.':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
+      role="img" tabIndex={cabin&&canOrbit?0:-1} onKeyDown={cabin&&canOrbit?handleCabinKeys:undefined} aria-label={angle==='interior'?'Interior 360 graus do BMW M4 Competition. Use as setas para olhar ao redor e Home para centralizar.':angle==='wheel'?'Roda configurável do BMW M4 Competition':`BMW M4 Competition em ${paints[paint].name}`} data-state={state}
       onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}/>
     {animatePreview&&<canvas ref={previewFrame} className="preview-crossfade" aria-hidden="true"/>}
     {canOrbit&&<div className="orbit-actions" role="group" aria-label="Controles de visão 360 graus" onKeyDown={cabin?handleCabinKeys:undefined}>

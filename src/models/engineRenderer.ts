@@ -1,7 +1,7 @@
 import {publicAsset} from '../publicAsset'
 import {
-  ACESFilmicToneMapping, AmbientLight, Box3, Color, DirectionalLight, EquirectangularReflectionMapping, Matrix3, Matrix4, Mesh,
-  MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Sphere, Texture, Vector3, WebGLRenderer, type Group,
+  ACESFilmicToneMapping, AmbientLight, Color, DirectionalLight, EquirectangularReflectionMapping, Matrix3, Matrix4, Mesh,
+  MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Texture, Vector3, WebGLRenderer, type Group,
 } from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
@@ -9,12 +9,12 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {poseAt} from './assemblyMotion'
 import {collectExplodedParts,moveExplodedParts} from './explodedParts'
-import {liteModelUrl, modelUrl, type CameraAngle,type InspectionPart} from './studioModel'
+import {liteModelUrl, modelUrl, type CameraAngle} from './studioModel'
 import {paints} from '../data/paints'
 import {rims,upholstery,type Appearance} from '../data/finishes'
 
 type EngineView = {
-  draw: (angle: CameraAngle, progress?:number, inspection?:InspectionPart) => void
+  draw: (angle: CameraAngle, progress?:number) => void
   setAppearance: (appearance: Appearance) => void
   copyFrame: (destination: HTMLCanvasElement) => boolean
   setOrbit: (yaw: number, pitch: number) => void
@@ -23,7 +23,7 @@ type EngineView = {
 }
 type Render = {
   resize: (width: number, height: number) => void
-  draw: (showGround?:boolean, showBackFaces?:boolean) => void
+  draw: () => void
   dispose: () => void
 }
 
@@ -59,10 +59,7 @@ function makeWebGL(canvas: HTMLCanvasElement, scene: Scene, camera: PerspectiveC
   studio.dispose()
   return {
     resize: (width,height) => renderer.setSize(width,height,false),
-    draw(showGround=true){
-      ground.visible=showGround
-      renderer.render(scene,camera)
-    },
+    draw: () => renderer.render(scene,camera),
     dispose() {
       disposed=true
       scene.environment=null
@@ -153,7 +150,7 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
       pixels=new Uint32Array(frame.data.buffer)
       depth=new Float32Array(width*height)
     },
-    draw(showGround=true,showBackFaces=false) {
+    draw() {
       root.updateMatrixWorld(true)
       camera.updateMatrixWorld(true)
       viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
@@ -179,7 +176,7 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
           const bx=screen[b*2], by=screen[b*2+1]
           const cx=screen[c*2], cy=screen[c*2+1]
           const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
-          if(showBackFaces?Math.abs(area)<.012:area>=-.012) continue
+          if(area>=-.012) continue
           const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx)))
           const maxX=Math.min(width-1,Math.ceil(Math.max(ax,bx,cx)))
           const minY=Math.max(0,Math.floor(Math.min(ay,by,cy)))
@@ -217,7 +214,6 @@ function makeCanvas(canvas: HTMLCanvasElement, root: Group, camera: PerspectiveC
         }
       }
       ctx.putImageData(frame,0,0)
-      if(!showGround) return
       shadowCenter.set(0,.01,0).project(camera)
       const radiusX=Math.min(width*.36,height*.71)
       const radiusY=height*.095
@@ -309,20 +305,12 @@ function assemblyParts(model:Group) {
     return object ? [{object,phase,offset,rest:object.position.clone()}] : []
   })
   const additional=collectExplodedParts(model,rightDoor,leftDoor)
-  const inspectionGroups={
-    chassis:model.getObjectByName('chassis'),
-    engine,
-    brakes:additional.brakes.find(({corner})=>corner==='fl')?.group,
-  }
-  const meshes:{mesh:Mesh;visible:boolean}[]=[]
-  model.traverse(object=>{if(object instanceof Mesh) meshes.push({mesh:object,visible:object.visible})})
-  return {inspectionGroups,meshes,hood,engine,engineRest:engine.position.clone(),engineSections,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}
+  return {hood,engine,engineRest:engine.position.clone(),engineSections,rightDoor,leftDoor,trunk,bumper,radiator,leftHeadlight,rightHeadlight,wheels,rest,additional}
 }
 
 export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, initial:Appearance):Promise<EngineView> {
   const scene=new Scene()
-  const fill=new AmbientLight(0xeaf0ff,.40)
-  scene.add(fill)
+  scene.add(new AmbientLight(0xeaf0ff,.40))
   const key=new DirectionalLight(0xfff9f0,1.68)
   key.position.set(-3.6,5.3,2.8)
   key.castShadow=true
@@ -355,8 +343,6 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
   let lastProgress=0
   let redraw=()=>{}
   let parts:ReturnType<typeof assemblyParts>|undefined
-  let lastInspection:InspectionPart|undefined
-  let isolated:InspectionPart|undefined
 
   try {
     render=makeWebGL(canvas,scene,camera,()=>redraw())
@@ -380,7 +366,6 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
     })
     model=next
     parts=assembly
-    isolated=undefined
     scene.add(next)
   }
 
@@ -427,7 +412,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       render=software
       mode='canvas'
       render.resize(width,height)
-      view.draw(lastAngle,lastProgress,lastInspection)
+      view.draw(lastAngle,lastProgress)
     } catch {
       // Retain the canvas when the replacement asset cannot load.
     } finally {
@@ -436,18 +421,15 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
   }
   if(mode==='webgl') canvas.addEventListener('webglcontextlost',onContextLost)
   const target=new Vector3()
-  const inspectionBounds=new Box3()
-  const inspectionSphere=new Sphere()
   const hoodRelease=new Vector3(0,1.8,2.0)
   const rightDoorRelease=new Vector3(-2.5,.65,-.65)
   const leftDoorRelease=new Vector3(2.5,.65,-.65)
   const trunkRelease=new Vector3(0,1.35,-1.65)
   const view:EngineView={
     get mode(){return mode},
-    draw(requestedAngle,progress=0,inspection){
+    draw(requestedAngle,progress=0){
       lastAngle=requestedAngle
       lastProgress=progress
-      lastInspection=inspection
       const w=host.clientWidth
       const h=host.clientHeight
       if(!w||!h||!render||!parts) return
@@ -455,14 +437,6 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
         width=w; height=h
         render.resize(w,h)
       }
-      const inspectionGroup=inspection&&parts.inspectionGroups[inspection]
-      if(inspection!==isolated){
-        const visibleMeshes=new Set()
-        if(inspectionGroup) inspectionGroup.traverse(object=>visibleMeshes.add(object))
-        for(const {mesh,visible} of parts.meshes) mesh.visible=visible&&(!inspectionGroup||visibleMeshes.has(mesh))
-        isolated=inspection
-      }
-      fill.intensity=inspectionGroup ? .76 : .40
       const cabin=requestedAngle==='interior'
       const fov=cabin?72:34
       const near=cabin ? .025 : .1
@@ -498,17 +472,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
         const separation=pose[phase]
         object.position.set(rest.x+offset[0]*separation,rest.y+offset[1]*separation,rest.z+offset[2]*separation)
       }
-      if(inspectionGroup) {
-        inspectionBounds.setFromObject(inspectionGroup).getBoundingSphere(inspectionSphere)
-        target.copy(inspectionSphere.center)
-        const verticalHalfFov=camera.fov*Math.PI/360
-        const limitingHalfFov=Math.atan(Math.tan(verticalHalfFov)*Math.min(1,camera.aspect))
-        const distance=inspectionSphere.radius/Math.sin(limitingHalfFov)*1.01
-        const angle=(inspection==='brakes'?Math.PI/2:.72)+orbitYaw
-        const elevation=Math.min(1.22,Math.max(-.18,(inspection==='chassis'?.72:.34)+orbitPitch))
-        camera.position.set(Math.sin(angle)*Math.cos(elevation)*distance,
-          Math.sin(elevation)*distance,Math.cos(angle)*Math.cos(elevation)*distance).add(target)
-      } else if(cabin) {
+      if(cabin) {
         // Look around from a fixed point between the front seats.
         const yaw=.37-orbitYaw
         const pitch=orbitPitch-.19
@@ -528,7 +492,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       }
       camera.lookAt(target)
       camera.updateMatrixWorld(true)
-      render.draw(!inspectionGroup,inspection==='chassis')
+      render.draw()
     },
     copyFrame(destination){
       const context=destination.getContext('2d')
@@ -536,7 +500,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       destination.width=canvas.width
       destination.height=canvas.height
       // Read WebGL in the same frame so the compositor has not cleared its buffer.
-      if(mode==='webgl') render.draw(!lastInspection)
+      if(mode==='webgl') render.draw()
       context.drawImage(canvas,0,0)
       return true
     },
@@ -550,7 +514,7 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
         render=makeCanvas(canvas,model,camera)
         if(width&&height) render.resize(width,height)
       }
-      view.draw(lastAngle,lastProgress,lastInspection)
+      view.draw(lastAngle,lastProgress)
     },
     setOrbit(yaw,pitch){orbitYaw=yaw;orbitPitch=pitch},
     dispose(){
@@ -563,6 +527,6 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       canvas.remove()
     },
   }
-  redraw=()=>view.draw(lastAngle,lastProgress,lastInspection)
+  redraw=()=>view.draw(lastAngle,lastProgress)
   return view
 }
