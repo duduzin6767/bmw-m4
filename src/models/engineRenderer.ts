@@ -16,6 +16,7 @@ import {rims,upholstery,type Appearance} from '../data/finishes'
 type EngineView = {
   draw: (angle: CameraAngle, progress?:number) => void
   setAppearance: (appearance: Appearance) => void
+  copyFrame: (destination: HTMLCanvasElement) => boolean
   setOrbit: (yaw: number, pitch: number) => void
   dispose: () => void
   readonly mode: 'webgl'|'canvas'
@@ -477,6 +478,16 @@ export async function createEngineView(host:HTMLDivElement, signal:AbortSignal, 
       camera.lookAt(target)
       camera.updateMatrixWorld(true)
       render.draw()
+    },
+    copyFrame(destination){
+      const context=destination.getContext('2d')
+      if(!context||!render||!width||!height) return false
+      destination.width=canvas.width
+      destination.height=canvas.height
+      // Read WebGL in the same frame so the compositor has not cleared its buffer.
+      if(mode==='webgl') render.draw()
+      context.drawImage(canvas,0,0)
+      return true
     },
     setAppearance(next){
       if(appearance.paint===next.paint&&appearance.interior===next.interior&&appearance.wheel===next.wheel) return

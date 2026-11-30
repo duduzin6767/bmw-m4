@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {FinishOptions} from '../components/FinishOptions'
 import {defaultAppearance,usePaint} from '../components/PaintProvider'
+import {useReducedMotion} from '../hooks/useReducedMotion'
 import {rims,upholstery} from '../data/finishes'
 import {paintIds,paints} from '../data/paints'
 import {cameraAngles,modelCredits,type CameraAngle} from '../models/studioModel'
@@ -14,6 +15,7 @@ const categories=[
 
 export function PaintStudio(){
   const {paint,interior,wheel,setPaint,setInterior,setWheel}=usePaint()
+  const reduced=useReducedMotion()
   const [notice,setNotice]=useState('')
   const [angle,setAngle]=useState<CameraAngle>('front')
   const [category,setCategory]=useState<typeof categories[number]['id']>('pintura')
@@ -49,7 +51,7 @@ export function PaintStudio(){
       </div>
       <div className="paint-workbench">
         <div ref={panel} className="paint-preview engine-display">
-          <Suspense fallback={loading}>{loaded&&<Viewer angle={angle}/>}</Suspense>
+          <Suspense fallback={loading}>{loaded&&<Viewer angle={angle} reduced={reduced} animatePreview/>}</Suspense>
         </div>
         <div className="paint-angles" role="group" aria-label="Vistas do configurador">
           {cameraAngles.map(({id,label})=><button key={id} type="button" aria-pressed={angle===id}

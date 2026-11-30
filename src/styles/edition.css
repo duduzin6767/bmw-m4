@@ -137,11 +137,17 @@
 .paint-option:has(input:checked) {background:none;border-color:#d9e7f6}
 .paint-swatch {width:2.15rem;height:2.15rem}
 .paint-preview {aspect-ratio:1.62;min-height:0;height:auto;background:#aeb4ba}
-.paint-preview::before {
-  background:
+.paint-preview {
+  --paint-stage:
     linear-gradient(166deg,transparent 78%,#f7f6f0a6 78.3% 79.1%,transparent 79.4%),
     radial-gradient(ellipse at 51% 56%,#e0e2e4 0%,transparent 66%),
     linear-gradient(180deg,#d3d6d8 0%,#b5babf 62%,#939ba4 100%);
+}
+.paint-preview::before {background:var(--paint-stage)}
+.preview-crossfade {
+  position:absolute;inset:0;width:100%;height:100%;
+  background:var(--paint-stage);
+  opacity:0;pointer-events:none;
 }
 .paint-angles {display:flex;justify-content:center;gap:.5rem;padding-top:.7rem}
 .paint-angles button {
@@ -297,7 +303,7 @@
   padding-block-end:clamp(1.5rem,3vw,2.4rem);
   border-bottom:1px solid var(--line);
 }
-.engine-stages button[aria-pressed="true"]::after {
+.engine-stages button::after {
   content:'';
   inline-size:3.5rem;
   block-size:3px;
@@ -330,14 +336,17 @@
   color:#425065;background:#eff3f7;font-size:clamp(.64rem,1.5vw,.85rem);font-weight:600;line-height:1.1;
 }
 .engine-stages button[aria-pressed="true"] {background:#172536;color:#fff}
-.engine-stages button[aria-pressed="true"]::after {
+.engine-stages button::after {
   position:absolute;
   inset-inline:0;
   inset-block-end:.3rem;
   margin-inline:auto;
   max-inline-size:65%;
   border-radius:2px;
+  opacity:0;
+  transition:opacity .16s ease-out;
 }
+.engine-stages button[aria-pressed="true"]::after {opacity:1}
 .engine-stages button:not([aria-pressed="true"]):hover {background:#dfe8f2}
 .engine-timeline {display:grid;grid-template-columns:minmax(30px,1fr) auto;align-items:center;gap:1rem;padding:.75rem 0 .45rem}
 .engine-timeline input {display:block;width:100%;margin:0;accent-color:#245d96}
@@ -508,4 +517,15 @@
 @media(max-width:650px) {
   .engine-guide {margin-top:.35rem}
   .engine-stages button {min-height:2.75rem}
+}
+
+:is(.hero-cta,.paint-option,.finish-option,.paint-categories button,.paint-angles button,
+    .configuration-summary button,.engine-stages button,.engine-timeline button,.scroll-mode,.orbit-actions button) {
+  transition:background-color .16s ease-out,border-color .16s ease-out,color .16s ease-out,scale .12s ease-out;
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(.hero-cta,.paint-option,.finish-option,.paint-categories button,.paint-angles button,
+      .configuration-summary button,.engine-stages button,.engine-timeline button,.scroll-mode,.orbit-actions button):not([aria-disabled="true"]):active {
+    scale:.97;
+  }
 }
