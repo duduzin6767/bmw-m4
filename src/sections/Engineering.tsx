@@ -18,8 +18,7 @@ export function Engineering() {
   const pinned=useRef<HTMLDivElement>(null)
   const triggerRef=useRef<ScrollTrigger|null>(null)
   const reduced=useReducedMotion()
-  const [scrollPreference,setScrollPreference]=useState<boolean>()
-  const follow=scrollPreference??!reduced
+  const [follow,setFollow]=useState(true)
   const [near,setNear]=useState(false)
   const [progress,setProgress]=useState(0)
   useEffect(()=>{
@@ -54,7 +53,7 @@ export function Engineering() {
     ScrollTrigger.update()
   }
   const activeStage=progress>=.995?1:progress>=.66?.73:progress>=.21?.56:progress>.025?.18:0
-  return <section id="engenharia" ref={root} className={!reduced||scrollPreference!==undefined?'engine-section follows-scroll':'engine-section'} aria-labelledby="engine-title">
+  return <section id="engenharia" ref={root} className="engine-section follows-scroll" aria-labelledby="engine-title">
     <div className="engine-pin" ref={pinned}>
       <div className="container">
         <div className="engine-heading">
@@ -65,7 +64,7 @@ export function Engineering() {
           <div className="engine-guide">
             <p>{follow?'Role ou escolha uma etapa para desmontar.':'Escolha uma etapa ou use o controle deslizante.'}</p>
             <button className="scroll-mode" type="button" role="switch" aria-checked={follow}
-              onClick={()=>setScrollPreference(!follow)}>Seguir a rolagem<span aria-hidden="true"/></button>
+              onClick={()=>setFollow(current=>!current)}>Seguir a rolagem<span aria-hidden="true"/></button>
           </div>
         </div>
         <div className="engine-display">
