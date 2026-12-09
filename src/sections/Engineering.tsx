@@ -16,12 +16,12 @@ const stages=[
 export function Engineering() {
   const root=useRef<HTMLElement>(null)
   const pinned=useRef<HTMLDivElement>(null)
-  const followsScroll=useRef(true)
-  const scrollPosition=useRef(0)
-  const [follow,setFollow]=useState(true)
+  const triggerRef=useRef<ScrollTrigger|null>(null)
+  const reduced=useReducedMotion()
+  const [scrollPreference,setScrollPreference]=useState<boolean>()
+  const follow=scrollPreference??!reduced
   const [near,setNear]=useState(false)
   const [progress,setProgress]=useState(0)
-  const reduced=useReducedMotion()
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>{
       setNear(entry.isIntersecting)
@@ -30,31 +30,31 @@ export function Engineering() {
     return ()=>observer.disconnect()
   },[])
   useEffect(()=>{
-    if(reduced||!root.current) return
+    if(!follow||!root.current) return
+    const update=({progress:value}:ScrollTrigger)=>setProgress(value)
     const trigger=ScrollTrigger.create({
       trigger:root.current,
       start:()=> 'top '+(pinned.current ? getComputedStyle(pinned.current).top : '0px'),
       end:'bottom bottom',
-      onUpdate:({progress:value})=>{
-        scrollPosition.current=value
-        if(followsScroll.current) setProgress(value)
-      },
+      onUpdate:update,
+      onRefresh:update,
     })
-    scrollPosition.current=trigger.progress
-    if(followsScroll.current) setProgress(trigger.progress)
-    return ()=>trigger.kill()
-  },[reduced])
-  function setScrollMode(enabled:boolean){
-    followsScroll.current=enabled
-    setFollow(enabled)
-    if(enabled) setProgress(scrollPosition.current)
-  }
+    triggerRef.current=trigger
+    update(trigger)
+    return ()=>{
+      trigger.kill()
+      triggerRef.current=null
+    }
+  },[follow])
   function seek(value:number){
-    if(!reduced) setScrollMode(false)
     setProgress(value)
+    const trigger=triggerRef.current
+    if(!follow||!trigger) return
+    window.scrollTo({top:trigger.start+(trigger.end-trigger.start)*value,behavior:'instant'})
+    ScrollTrigger.update()
   }
   const activeStage=progress>=.995?1:progress>=.66?.73:progress>=.21?.56:progress>.025?.18:0
-  return <section id="engenharia" ref={root} className={reduced?'engine-section':'engine-section follows-scroll'} aria-labelledby="engine-title">
+  return <section id="engenharia" ref={root} className={!reduced||scrollPreference!==undefined?'engine-section follows-scroll':'engine-section'} aria-labelledby="engine-title">
     <div className="engine-pin" ref={pinned}>
       <div className="container">
         <div className="engine-heading">
@@ -63,9 +63,9 @@ export function Engineering() {
             <h2 id="engine-title">Desmontagem 3D</h2>
           </div>
           <div className="engine-guide">
-            <p>{!reduced&&follow?'Role ou escolha uma etapa para desmontar.':'Escolha uma etapa ou use o controle deslizante.'}</p>
-            {!reduced&&<button className="scroll-mode" type="button" role="switch" aria-checked={follow}
-              onClick={()=>setScrollMode(!follow)}>Seguir a rolagem<span aria-hidden="true"/></button>}
+            <p>{follow?'Role ou escolha uma etapa para desmontar.':'Escolha uma etapa ou use o controle deslizante.'}</p>
+            <button className="scroll-mode" type="button" role="switch" aria-checked={follow}
+              onClick={()=>setScrollPreference(!follow)}>Seguir a rolagem<span aria-hidden="true"/></button>
           </div>
         </div>
         <div className="engine-display">
