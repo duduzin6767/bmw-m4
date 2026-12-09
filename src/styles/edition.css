@@ -325,7 +325,7 @@
 
 .studio-credit {grid-area:credit;text-align:right;margin:0}
 .engine-section {border-bottom:1px solid var(--line)}
-.engine-section.follows-scroll {min-height:220svh}
+.engine-section.follows-scroll {min-height:280svh}
 .engine-pin {padding:clamp(1rem,2.5vh,1.7rem) 0 1.2rem}
 .follows-scroll .engine-pin {position:sticky;top:var(--header)}
 .engine-heading {display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
@@ -354,7 +354,7 @@
 .engine-timeline button:hover {background:#d7e4f4}
 .engine-section .engine-display {height:clamp(175px,43svh,510px)}
 @media(max-width:650px) {
-  .engine-section.follows-scroll {min-height:150svh}
+  .engine-section.follows-scroll {min-height:175svh}
   .engine-heading {display:block}
   .engine-section .engine-display {height:clamp(155px,35svh,380px)}
 }

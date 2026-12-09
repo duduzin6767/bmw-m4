@@ -41,6 +41,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
         timer=requestAnimationFrame(draw)
         return
       }
+      const elapsed=last?Math.min(time-last,50):1000/60
       last=time
       const desired=current()
       const next=desired.appearance
@@ -58,7 +59,7 @@ export default function EngineViewer({angle='front',progress=0,reduced=false,ani
       drawnAngle=desired.angle
       drawnAppearance=next
       const change=desired.progress-displayed
-      displayed=desired.reduced||Math.abs(change)<.005 ? desired.progress : displayed+change*.32
+      displayed=desired.reduced||Math.abs(change)<.005 ? desired.progress : displayed+change*(1-Math.exp(-elapsed/135))
       view.draw(desired.angle,displayed)
       if(copied&&overlay){
         previewAnimation.current=overlay.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out'})
